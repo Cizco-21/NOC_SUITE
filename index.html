@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOC Suite V7.6</title>
+<title>NOC Suite V7.7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
@@ -151,6 +151,19 @@ html,body{height:100%;background:var(--bg);}
 .tk-id-row{display:flex;align-items:center;gap:4px;}
 .tk-cnt{font-size:10px;color:var(--text3);}
 .arch-folder .day-header{background:var(--bg2);color:var(--text2);}
+.tk-cerrado{font-style:normal;color:#2e7d32;font-weight:bold;}
+.dark .tk-cerrado{color:#81c784;}
+.tk-stale{display:inline-block;font-size:10px;font-weight:bold;font-style:normal;background:#fff3e0;color:#bf360c;border:1px solid #ffb74d;border-radius:8px;padding:0 6px;margin-top:2px;align-self:flex-start;}
+.stale-bar{display:none;width:100%;margin-top:5px;padding:5px 7px;font-size:11px;font-weight:bold;font-family:Arial,sans-serif;text-align:left;border:1px solid #ffb74d;border-radius:3px;background:#fff3e0;color:#bf360c;cursor:pointer;}
+.stale-bar.on{background:#e65100;border-color:#e65100;color:#fff;}
+#tab-tracker-stale{background:#ffb74d;color:#3e2723;border-radius:8px;padding:0 6px;font-size:10px;font-weight:bold;}
+#tab-tracker-stale:empty{display:none;}
+.arch-badge.cerrado{background:#2e7d32;color:#fff;}
+.arch-badge.stale{background:#fff3e0;color:#bf360c;border:1px solid #ffb74d;}
+.arch-clean{display:block;width:100%;margin:2px 0 5px;padding:4px 6px;font-size:11px;font-family:Arial,sans-serif;border:1px dashed var(--border);border-radius:3px;background:transparent;color:var(--text2);cursor:pointer;}
+.arch-clean:hover{border-color:#c62828;color:#c62828;}
+.gen-origen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text);}
+.gen-origen[hidden]{display:none;}
 .sb-empty{font-size:11px;color:var(--text3);text-align:center;padding:14px 10px;}
 /* MAIN */
 .main{flex:1;padding:14px 18px;background:var(--bg2);display:flex;flex-direction:column;gap:10px;overflow-y:auto;}
@@ -659,7 +672,6 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <i class="ti ti-activity" style="font-size:26px;color:#3f51b5;"></i>
       <div style="text-align:left;">
         <div style="font-size:17px;font-weight:bold;color:#1a1a2e;">NOC Suite</div>
-        <div style="font-size:11px;color:var(--text3);">Ticket Tracker · Generador de Cierre</div>
       </div>
     </div>
     <input class="gen-input" id="suite-login-user" placeholder="Usuario" autocomplete="username" autofocus onkeydown="if(event.key==='Enter')suiteLogin()" style="text-align:left;">
@@ -667,7 +679,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <i class="ti ti-arrow-right"></i> Ingresar
     </button>
     <div id="suite-login-err" style="font-size:12px;color:#c62828;display:none;">❌ Usuario no encontrado</div>
-    <div style="font-size:10px;color:#bdbdbd;margin-top:4px;">GMELENDEZ — NOC Suite V7.6</div>
+    <div style="font-size:10px;color:#bdbdbd;margin-top:4px;">GMELENDEZ — NOC Suite V7.7</div>
   </div>
 </div>
 <!-- APP TAB BAR -->
@@ -675,7 +687,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
   <i class="ti ti-activity" style="color:#7c83d6;font-size:16px;margin:auto 6px auto 10px;"></i>
   <span style="color:#fff;font-size:13px;font-weight:bold;margin-right:16px;">NOC Suite</span>
   <div class="app-tab active" id="tab-tracker" onclick="switchTab('tracker')">
-    <i class="ti ti-timeline"></i> Ticket Tracker
+    <i class="ti ti-timeline"></i> Ticket Tracker <span id="tab-tracker-stale" title="Tickets sin movimiento"></span>
   </div>
   <div class="app-tab" id="tab-generador" onclick="switchTab('generador')">
     <i class="ti ti-file-text"></i> Generador de Cierre
@@ -768,6 +780,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <input type="text" id="sb-new-folder" placeholder="Nueva carpeta...">
       <button onclick="createCustomFolder()"><i class="ti ti-folder-plus"></i> +</button>
     </div>
+    <button class="stale-bar" id="stale-bar" onclick="toggleStaleOnly()"></button>
   </div>
   <div class="sb-scroll" id="sb-scroll"></div>
 </div>
@@ -825,6 +838,12 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <span style="font-size:13px;font-weight:bold;color:#1a237e;"><i class="ti ti-settings"></i> Configuración</span>
       <button class="btn btn-gray" onclick="toggleSettings()" style="padding:3px 8px;font-size:11px;"><i class="ti ti-x"></i> Cerrar</button>
+    </div>
+    <hr class="divider">
+    <div class="settings-section">
+      <h4><i class="ti ti-clock-exclamation"></i> Aviso de tickets sin movimiento</h4>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Avisar cuando un ticket activo pase
+        <input type="number" id="stale-h-input" min="0" step="0.5" onchange="setStaleHoras(this.value)" style="width:70px;border:1px solid var(--input-border);border-radius:3px;padding:4px 6px;font-size:12px;background:var(--input-bg);color:var(--text);"> horas sin comentarios nuevos (0 = sin aviso)</label>
     </div>
     <hr class="divider">
     <div class="settings-section">
@@ -1020,6 +1039,9 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <button class="btn btn-gray" onclick="copyHistorico()"><i class="ti ti-copy"></i> Copiar</button>
       <button class="btn btn-teal" onclick="openExportModal()"><i class="ti ti-file-export"></i> Exportar</button>
       <button class="btn btn-ai" onclick="toggleAI()"><i class="ti ti-sparkles"></i> IA</button>
+      <button class="btn btn-orange" onclick="pasarAlGenerador()" title="Abre el Generador de Cierre con los datos de este ticket"><i class="ti ti-file-text"></i> Al Generador</button>
+      <button class="btn btn-green solo-activo" onclick="cerrarTicket('Resuelto')"><i class="ti ti-check"></i> Resuelto</button>
+      <button class="btn btn-green solo-activo" onclick="cerrarTicket('Cerrado')"><i class="ti ti-lock"></i> Cerrado</button>
       <button class="btn btn-slate" onclick="toggleArchive()"><i class="ti ti-archive"></i> <span id="lbl-archive">Archivar</span></button>
       <button class="btn btn-red" onclick="deleteTicket()"><i class="ti ti-trash"></i> Eliminar</button>
     </div>
@@ -1106,6 +1128,24 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
   </div>
 </div>
 
+<!-- LIMPIAR TICKETS CERRADOS -->
+<div class="modal-overlay" id="limpiar-modal">
+  <div class="modal-box" style="position:relative;min-width:min(420px,92vw);">
+    <button class="modal-close" onclick="closeLimpiar()"><i class="ti ti-x"></i></button>
+    <h3><i class="ti ti-eraser" style="color:#c62828;"></i> Limpiar tickets cerrados</h3>
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Borrar los cerrados o resueltos hace más de
+      <input type="number" id="limpiar-dias" min="0" step="1" value="30" oninput="renderLimpiar()" style="width:70px;border:1px solid var(--input-border);border-radius:3px;padding:4px 6px;font-size:12px;background:var(--input-bg);color:var(--text);"> días (0 = todos)</label>
+    <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="limpiar-arch" style="width:auto;flex:none;" onchange="renderLimpiar()"> Incluir también los que solo están archivados</label>
+    <div id="limpiar-info" style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:3px;padding:8px 10px;line-height:1.6;max-height:180px;overflow-y:auto;overflow-wrap:anywhere;"></div>
+    <div style="font-size:11px;color:var(--text3);">Los tickets activos y las demás pestañas (Generador, Sesiones, OT, Reloj) no se tocan. Lo borrado no se puede recuperar sin un backup.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-red" id="limpiar-btn" onclick="limpiarTickets()"></button>
+      <button class="btn btn-blue" onclick="doBackup()"><i class="ti ti-download"></i> Descargar backup antes</button>
+      <button class="btn btn-gray" onclick="closeLimpiar()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- BACKUP / RESTORE MODAL -->
 <div class="modal-overlay" id="backup-modal">
   <div class="modal-box" style="position:relative;min-width:420px;">
@@ -1148,6 +1188,8 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <!-- GEN APP -->
 <div id="gen-app" style="display:flex;flex:1;flex-direction:column;overflow:hidden;">
 <div class="gen-wrap" id="gen-wrap">
+
+  <div class="gen-card gen-origen" id="g-origen" hidden></div>
 
   <div class="gen-card gen-grid">
     <div><span class="gen-label">Quien cierra</span><input class="gen-input" id="g-quien"></div>
@@ -1210,7 +1252,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       <button class="gen-btn gen-btn-gray" onclick="genEditarPreset()"><i class="ti ti-edit"></i> Editar preset</button>
       <button class="gen-btn gen-btn-red" onclick="genEliminarPreset()"><i class="ti ti-trash"></i> Eliminar preset</button>
     </div>
-    <textarea class="gen-textarea" id="g-resultado" style="min-height:70px;" readonly></textarea>
+    <textarea class="gen-textarea" id="g-resultado" style="min-height:70px;" oninput="genEditarResultado()" placeholder="Aquí aparece el cierre. Puedes editarlo: los cambios se guardan en el historial."></textarea>
   </div>
 
   <div class="gen-card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -2376,7 +2418,7 @@ function folderLabel(dk){
 ══════════════════════════════════════════════ */
 function startClock(){
   if(clockInterval)clearInterval(clockInterval);
-  clockInterval=setInterval(()=>{if(!timeLocked){const el=document.getElementById('tk-time');if(el)el.value=nowTime();}updateTurnoBadge();},15000);
+  clockInterval=setInterval(()=>{if(!timeLocked){const el=document.getElementById('tk-time');if(el)el.value=nowTime();}updateTurnoBadge();staleTick();},15000);
 }
 function setNow(){document.getElementById('tk-date').value=nowDate();if(!timeLocked)document.getElementById('tk-time').value=nowTime();}
 function toggleTimeLock(){
@@ -2413,7 +2455,7 @@ function addEntry(){
   if(!date||!time||!comment){ta.style.borderColor='#c62828';setTimeout(()=>ta.style.borderColor='',1500);ta.focus();return;}
   data.tickets[activeId].entries.unshift({id:Date.now(),date,time,comment,status:currentStatus,private:isPrivate});
   save();ta.value='';document.getElementById('is-private-cb').checked=false;togglePrivateHint(false);
-  closeAC();setNow();renderTimeline();renderSidebar();
+  closeAC();setNow();renderTimeline();renderSidebar();renderPanelTitle();
   suggestSmartTemplates(currentStatus);
 }
 function deleteEntry(eid){
@@ -2421,14 +2463,100 @@ function deleteEntry(eid){
   data.tickets[activeId].entries=data.tickets[activeId].entries.filter(e=>e.id!==eid);
   save();renderTimeline();renderSidebar();
 }
-function toggleArchive(){
-  if(!activeId||!data.tickets[activeId])return;
-  const tk=data.tickets[activeId];tk.archived=!tk.archived;
-  if(tk.archived)tk.folder='__archived__';
-  else{tk.folder=todayKey();ensureFolder(tk.folder);}
+/* Un ticket cerrado o resuelto es un archivado con tk.closed: sale de su fecha pero se conserva */
+function archivarTicket(tk,cierre){
+  if(!tk.archived)tk.prevFolder=tk.folder;
+  tk.archived=true;tk.folder='__archived__';
+  if(cierre){tk.closed=cierre;tk.closedAt=Date.now();}
   if(!data.folders['__archived__'])data.folders['__archived__']={open:true,special:'archived'};
+}
+function reabrirTicket(tk,carpeta){
+  const previa=tk.prevFolder,esFecha=/^\d{4}-\d{2}-\d{2}$/.test(previa||'');
+  tk.archived=false;tk.folder=carpeta||(esFecha||data.custom_folders?.[previa]?previa:todayKey());
+  ensureFolder(tk.folder);tk.reopenedAt=Date.now();
+  delete tk.closed;delete tk.closedAt;delete tk.prevFolder;
+}
+function cerrarTicket(cierre){
+  const tk=data.tickets[activeId];if(!tk)return;
+  archivarTicket(tk,cierre);save();renderSidebar();renderPanel();
+}
+function toggleArchive(){
+  const tk=data.tickets[activeId];if(!tk)return;
+  if(tk.archived)reabrirTicket(tk);else archivarTicket(tk);
   save();renderSidebar();renderPanel();
 }
+
+/* ── Limpieza de tickets cerrados: solo borra entradas de data.tickets ── */
+function ticketsLimpiables(){
+  const dias=parseFloat(document.getElementById('limpiar-dias').value);
+  if(!(dias>=0))return[];
+  const arch=document.getElementById('limpiar-arch').checked,corte=Date.now()-dias*86400000;
+  return Object.keys(data.tickets).filter(id=>{const tk=data.tickets[id];return tk.archived&&(tk.closed||arch)&&(tk.closedAt||ultimoMovimiento(tk))<=corte;});
+}
+function openLimpiar(){document.getElementById('limpiar-modal').className='modal-overlay open';renderLimpiar();}
+function closeLimpiar(){document.getElementById('limpiar-modal').className='modal-overlay';}
+function renderLimpiar(){
+  const ids=ticketsLimpiables(),n=ids.length,btn=document.getElementById('limpiar-btn');
+  const kb=Math.max(1,Math.round(ids.reduce((t,id)=>t+JSON.stringify(data.tickets[id]).length,0)/1024));
+  document.getElementById('limpiar-info').innerHTML=n?`Se borrarán <b>${n}</b> (unos ${kb} KB):<br>${ids.map(esc).join(', ')}`:'No hay tickets que cumplan esto.';
+  btn.innerHTML='<i class="ti ti-trash"></i> Borrar '+n+(n===1?' ticket':' tickets');btn.disabled=!n;btn.style.opacity=n?'':'.5';
+}
+function limpiarTickets(){
+  const ids=ticketsLimpiables();if(!ids.length)return;
+  if(!confirm('¿Borrar '+ids.length+(ids.length===1?' ticket cerrado':' tickets cerrados')+'? No se puede deshacer.'))return;
+  ids.forEach(id=>{delete data.tickets[id];selectedIds.delete(id);});
+  if(activeId&&!data.tickets[activeId])activeId=null;
+  save();closeLimpiar();renderSidebar();renderPanel();
+}
+
+/* ── Aviso de tickets sin movimiento ── */
+let staleOnly=false,staleFirma='';
+function staleHoras(){const v=parseFloat(data.stale_h);return v>=0?v:4;}
+function setStaleHoras(v){const n=parseFloat(v);data.stale_h=n>=0?n:4;document.getElementById('stale-h-input').value=data.stale_h;save();renderSidebar();renderPanelTitle();if(dashOpen)renderDashboard();}
+function ultimoMovimiento(tk){return tk.entries.reduce((m,e)=>Math.max(m,Number(e.id)||0),Math.max(tk.created||0,tk.reopenedAt||0));}
+/* Texto del tiempo sin movimiento, o '' si aún está dentro del límite */
+function staleTxt(tk){
+  const h=staleHoras(),ms=Date.now()-ultimoMovimiento(tk);
+  if(tk.archived||!h||ms<h*3600000)return'';
+  const m=Math.floor(ms/60000);
+  return m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h';
+}
+function staleCount(){return Object.values(data.tickets).filter(tk=>staleTxt(tk)).length;}
+function staleActualFirma(){return Object.entries(data.tickets).map(([id,tk])=>{const t=staleTxt(tk);return t&&id+t;}).join('|')+nowDate();}
+function toggleStaleOnly(){staleOnly=!staleOnly;renderSidebar();}
+function staleTick(){if(suiteUser&&!dragId&&staleActualFirma()!==staleFirma){renderSidebar();renderPanelTitle();if(dashOpen)renderDashboard();}}
+function renderStaleBar(){
+  staleFirma=staleActualFirma();
+  const n=staleCount(),bar=document.getElementById('stale-bar');if(!n)staleOnly=false;
+  document.getElementById('tab-tracker-stale').textContent=n||'';
+  bar.style.display=n?'block':'none';bar.classList.toggle('on',staleOnly);
+  bar.textContent=staleOnly?'⏰ Viendo solo sin movimiento · ver todos':'⏰ '+n+(n===1?' ticket':' tickets')+' sin movimiento (+'+staleHoras()+' h)';
+}
+
+/* ── Pasar el ticket al Generador de Cierre ── */
+function pasarAlGenerador(){
+  const id=activeId,tk=data.tickets[id];if(!tk)return;
+  switchTab('generador');
+  const ent=getEntries(id,false),ult=ent[ent.length-1];
+  const set=(campo,v)=>{document.getElementById(campo).value=v;};
+  ['g-area','g-producto','g-transporte','g-reporte','g-depto','g-medio','g-preset','g-resultado'].forEach(c=>set(c,''));
+  genActualizarCausas();genUltimo=null;
+  set('g-quien',suiteNombre());
+  // El cierre separa sus campos con |, así que no puede ir dentro de la solución
+  set('g-solucion',(tk.resolution?.trim()||ult?.comment||'').replace(/\s*\|\s*/g,' / ').replace(/\s+/g,' ').trim());
+  const d=new Date(tk.closedAt||Date.now());
+  set('g-hora',ult?.date&&ult?.time?ult.date+'T'+ult.time.slice(0,5):dayKey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes()));
+  // Solo se elige un campo si el ticket menciona una única opción de su lista
+  const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  const texto=norm([tk.resolution,...ent.map(e=>e.comment)].join(' \n ')),hallado=[];
+  ['g-producto','g-transporte','g-depto'].forEach(c=>{
+    const ops=[...document.getElementById(c).options].map(o=>o.value).filter(v=>v&&v!=='DATOS'&&new RegExp('\\b'+norm(v).replace(/ /g,'\\s+')+'\\b').test(texto));
+    if(ops.length===1){set(c,ops[0]);hallado.push(ops[0]);}
+  });
+  const o=document.getElementById('g-origen');o.hidden=false;
+  o.innerHTML=`<span>Datos de <b>${esc(id)}</b>: solución y hora${hallado.length?', y se detectó <b>'+esc(hallado.join(', '))+'</b>':''}. Revísalos y completa el resto.</span><button class="gen-btn gen-btn-gray" onclick="volverAlTicket('${escJs(id)}')">Volver al ticket</button>`;
+}
+function volverAlTicket(id){switchTab('tracker');if(data.tickets[id]){activeId=id;renderSidebar();renderPanel();}}
 function deleteTicket(){
   if(!activeId)return;if(!confirm('¿Eliminar ticket '+activeId+'?'))return;
   delete data.tickets[activeId];activeId=null;save();renderSidebar();renderPanel();
@@ -2444,7 +2572,7 @@ function togglePrivateHint(show){
   document.getElementById('private-note-hint').style.display=show?'block':'none';
   const ta=document.getElementById('tk-comment');
   ta.placeholder=show?'Nota privada — solo visible en tu bitácora personal...':'Escribe o espera sugerencias...';
-  ta.style.background=show?'#fce4ec':'#fff';
+  ta.style.background=show?'#fce4ec':'';
 }
 
 /* ══════════════════════════════════════════════
@@ -2867,6 +2995,7 @@ function renderDashboard(){
       <div class="dash-meta">
         <span><i class="ti ti-clock"></i> ${lastTime}</span>
         <span><i class="ti ti-message"></i> ${entryCount} entrada${entryCount!==1?'s':''}</span>
+        ${staleTxt(tk)?`<span class="tk-stale">⏰ ${staleTxt(tk)} sin movimiento</span>`:''}
         ${hasRes?'<span style="color:#2e7d32;"><i class="ti ti-check"></i> resolución</span>':''}
         ${privCount?`<span style="color:#8e24aa;"><i class="ti ti-eye-off"></i> ${privCount} privada${privCount!==1?'s':''}</span>`:''}
       </div>
@@ -3156,7 +3285,7 @@ function openBackupModal(){
   // Tracker stats
   const tks=Object.keys(data.tickets).length;
   const entries=Object.values(data.tickets).reduce((sum,tk)=>sum+tk.entries.length,0);
-  const folders=Object.keys(data.folders).filter(k=>k!=='__archived__').length;
+  const folders=getDaysSorted().length;
   const withRes=Object.values(data.tickets).filter(tk=>tk.resolution).length;
   // Sessions stats
   const sesCount=Object.keys(sesData.sessions||{}).length;
@@ -3186,7 +3315,7 @@ function doBackup(){
   const {key:_k, porProveedor:_p, ...aiCfgSafe} = aiCfg;
 
   const payload={
-    _version:'7.6',
+    _version:'7.7',
     _exported:new Date().toISOString(),
     _app:'NOC Suite',
     _user: suiteUser||'unknown',
@@ -3318,7 +3447,7 @@ function clearAllData(){
 /* ══════════════════════════════════════════════
    SETTINGS
 ══════════════════════════════════════════════ */
-function toggleSettings(){settingsOpen=!settingsOpen;document.getElementById('panel-settings').className='panel-card'+(settingsOpen?' open':'');if(settingsOpen){renderStatusEditList();renderTplEditList();renderAcEditList();}}
+function toggleSettings(){settingsOpen=!settingsOpen;document.getElementById('panel-settings').className='panel-card'+(settingsOpen?' open':'');if(settingsOpen){document.getElementById('stale-h-input').value=staleHoras();renderStatusEditList();renderTplEditList();renderAcEditList();}}
 function toggleHelp(){helpOpen=!helpOpen;document.getElementById('panel-help').className='panel-card'+(helpOpen?' open':'');}
 function renderStatusEditList(){document.getElementById('status-edit-list').innerHTML=data.statuses.map((s,i)=>`<div class="editable-item"><input type="text" value="${esc(s.label)}" onchange="updateStatus(${i},this.value)"><button class="del-item" onclick="deleteStatus(${i})"><i class="ti ti-trash"></i></button></div>`).join('');}
 function updateStatus(i,val){if(val.trim()){if(currentStatus===data.statuses[i].label)currentStatus=val.trim();data.statuses[i].label=val.trim();save();renderStatusChips();}}
@@ -3363,21 +3492,22 @@ function renderTurnoCierreInfo(){
   if(!data.turno?.active)return;
   const start=new Date(data.turno.start);
   const diff=Math.floor((Date.now()-start)/60000);
-  const tksWorked=Object.entries(data.tickets).filter(([,tk])=>tk.entries.length&&new Date(Math.max(...tk.entries.map(e=>e.id)))>=start);
+  const tksWorked=Object.entries(data.tickets).filter(([,tk])=>tk.closedAt>=start.getTime()||tk.entries.length&&new Date(Math.max(...tk.entries.map(e=>e.id)))>=start);
   document.getElementById('turno-cierre-info').innerHTML=`Turno: <b>${esc(data.turno.nombre)}</b><br>Inicio: <b>${start.toLocaleString('es-SV')}</b><br>Duración: <b>${pad(Math.floor(diff/60))}h ${pad(diff%60)}m</b><br>Tickets trabajados: <b>${tksWorked.length}</b>`;
 }
 function cerrarTurno(){
   if(!data.turno)return;
   const start=new Date(data.turno.start);
   const handoff=document.getElementById('turno-handoff').value.trim();
-  const tksWorked=Object.entries(data.tickets).filter(([,tk])=>tk.entries.length&&new Date(Math.max(...tk.entries.map(e=>e.id)))>=start);
+  const tksWorked=Object.entries(data.tickets).filter(([,tk])=>tk.closedAt>=start.getTime()||tk.entries.length&&new Date(Math.max(...tk.entries.map(e=>e.id)))>=start);
   const diff=Math.floor((Date.now()-start)/60000);
   const lines=['RESUMEN DE TURNO — HANDOFF','='.repeat(44),'Agente: '+data.turno.nombre,'Inicio: '+start.toLocaleString('es-SV'),'Cierre: '+new Date().toLocaleString('es-SV'),'Duración: '+pad(Math.floor(diff/60))+'h '+pad(diff%60)+'m','Tickets trabajados: '+tksWorked.length,'','RESUMEN POR TICKET','—'.repeat(30),''];
   tksWorked.forEach(([id,tk])=>{
     const visibles=tk.entries.filter(e=>!e.private);
-    if(!visibles.length){lines.push('► '+id,'  (solo notas privadas)');if(tk.resolution)lines.push('  RESOLUCIÓN: '+tk.resolution);lines.push('');return;}
+    const cierre=tk.closed?['  '+tk.closed.toUpperCase()+': '+new Date(tk.closedAt).toLocaleString('es-SV')]:[];
+    if(!visibles.length){lines.push('► '+id,...cierre,tk.entries.length?'  (solo notas privadas)':'  (sin comentarios)');if(tk.resolution)lines.push('  RESOLUCIÓN: '+tk.resolution);lines.push('');return;}
     const lastEntry=visibles.reduce((a,b)=>a.id>b.id?a:b);
-    lines.push('► '+id,'  Último estado: '+(lastEntry.status||'—'),'  Última actualización: '+fmtDate(lastEntry.date)+' '+lastEntry.time,'  '+lastEntry.comment);
+    lines.push('► '+id,...cierre,'  Último estado: '+(lastEntry.status||'—'),'  Última actualización: '+fmtDate(lastEntry.date)+' '+lastEntry.time,'  '+lastEntry.comment);
     if(tk.resolution)lines.push('  RESOLUCIÓN: '+tk.resolution);
     const filtered=tk.entries.filter(e=>new Date(e.id)>=start&&!e.private).sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
     if(filtered.length){lines.push('  Historial del turno:');filtered.forEach(e=>lines.push('    '+fmtDate(e.date)+' '+e.time+(e.status?' ['+e.status+']':'')+' — '+e.comment));}
@@ -3397,8 +3527,23 @@ function cerrarTurno(){
 ══════════════════════════════════════════════ */
 function createCustomFolder(){const name=document.getElementById('sb-new-folder').value.trim();if(!name)return;const key='custom_'+Date.now();if(!data.custom_folders)data.custom_folders={};data.custom_folders[key]=name;data.folders[key]={open:true,custom:true};save();document.getElementById('sb-new-folder').value='';renderSidebar();}
 function deleteFolder(key){const tks=Object.values(data.tickets).filter(t=>t.folder===key);if(tks.length&&!confirm('¿Eliminar carpeta y mover tickets a Hoy?'))return;const today=todayKey();tks.forEach(t=>{t.folder=today;ensureFolder(today);});delete data.folders[key];if(data.custom_folders)delete data.custom_folders[key];save();renderSidebar();}
-function getDaysSorted(){return Object.keys(data.folders).filter(k=>k!=='__archived__').sort((a,b)=>{if(data.folders[b]?.custom&&!data.folders[a]?.custom)return -1;if(data.folders[a]?.custom&&!data.folders[b]?.custom)return 1;return b.localeCompare(a);});}
-function getTicketsForDay(dk,q){const archived=dk==='__archived__';return Object.entries(data.tickets).filter(([id,tk])=>archived?tk.archived:(tk.folder===dk&&!tk.archived&&(!q||id.toLowerCase().includes(q)))).sort((a,b)=>b[1].created-a[1].created);}
+/* Las carpetas de fecha existen solo mientras tengan un ticket activo; las creadas a mano se conservan */
+function getDaysSorted(){
+  const conActivos=new Set(Object.values(data.tickets).filter(tk=>!tk.archived).map(tk=>tk.folder));
+  return [...new Set([...Object.keys(data.folders).filter(k=>data.folders[k].custom),...conActivos])].filter(k=>k&&k!=='__archived__').sort((a,b)=>{if(data.folders[b]?.custom&&!data.folders[a]?.custom)return -1;if(data.folders[a]?.custom&&!data.folders[b]?.custom)return 1;return b.localeCompare(a);});
+}
+function getTicketsForDay(dk,q){
+  const archived=dk==='__archived__',orden=tk=>archived?tk.closedAt||tk.created:tk.created;
+  return Object.entries(data.tickets).filter(([id,tk])=>(archived?tk.archived:tk.folder===dk&&!tk.archived)&&(!q||id.toLowerCase().includes(q))).sort((a,b)=>orden(b[1])-orden(a[1]));
+}
+function ticketItem([id,tk]){
+  const isSel=selectedIds.has(id),privCount=tk.entries.filter(e=>e.private).length,st=staleTxt(tk);
+  return `<div class="tk-item${(id===activeId&&!multiMode)||isSel?' active':''}${tk.archived?' archived':''}" id="tk-${esc(id)}" draggable="true" ondragstart="dragStart(event,'${escJs(id)}')" ondragend="dragEnd(event)" onclick="selectTicket('${escJs(id)}')">
+        <div class="tk-id-row">${multiMode?`<input type="checkbox" class="cb" ${isSel?'checked':''} onclick="event.stopPropagation();toggleSelect('${escJs(id)}')">`:''}<b>${esc(id)}</b></div>
+        <div class="tk-cnt">${tk.closed?`<span class="tk-cerrado">${esc(tk.closed)} ${fmtDate(dayKey(new Date(tk.closedAt)))}</span> · `:''}${tk.entries.length} ${tk.entries.length===1?'entrada':'entradas'}${tk.resolution?' · ✓':''}${privCount?' · 🔒'+privCount:''}</div>
+        ${st?`<span class="tk-stale">⏰ ${st} sin movimiento</span>`:''}
+      </div>`;
+}
 function toggleSelect(id){if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);renderSidebar();updateSelBar();}
 function updateSelBar(){const n=selectedIds.size;document.getElementById('sel-count-lbl').textContent=n+' seleccionado'+(n===1?'':'s');document.getElementById('sb-sel-bar').className='sel-bar'+(multiMode?' show':'');}
 function clearSelection(){selectedIds.clear();multiMode=false;const cb=document.getElementById('export-multi-cb');if(cb)cb.checked=false;renderSidebar();updateSelBar();}
@@ -3411,11 +3556,12 @@ function toggleMultiExport(on){
 
 function renderSidebar(){
   const q=document.getElementById('sb-search').value.trim().toLowerCase();
+  renderStaleBar();
   const el=document.getElementById('sb-scroll');const days=getDaysSorted();let html='';
   days.forEach(dk=>{
-    const allTks=getTicketsForDay(dk,'');const filteredTks=q?getTicketsForDay(dk,q):allTks;
-    if(q&&!filteredTks.length)return;
-    const fold=data.folders[dk]||{open:true};const isOpen=fold.open,isCustom=fold.custom;
+    const allTks=getTicketsForDay(dk,'');const filteredTks=getTicketsForDay(dk,q).filter(([,tk])=>!staleOnly||staleTxt(tk));
+    if((q||staleOnly)&&!filteredTks.length)return;
+    const fold=data.folders[dk]||{open:true};const isOpen=fold.open||!!q||staleOnly,isCustom=fold.custom;
     html+=`<div class="day-folder" id="fold-${dk}"><div class="day-header${isOpen?' open':''}" ondragover="folderDragOver(event,'${dk}')" ondrop="folderDrop(event,'${dk}')" ondragleave="folderDragLeave(event,'${dk}')">
       <i class="ti ti-chevron-right fold-icon" onclick="toggleFolder('${dk}')"></i>
       <i class="ti ${isCustom?'ti-folder-star':'ti-folder'}" style="font-size:12px;color:${isCustom?'#7c83d6':'#f9a825'};" onclick="toggleFolder('${dk}')"></i>
@@ -3424,27 +3570,23 @@ function renderSidebar(){
       ${isCustom?`<button class="fold-del" onclick="deleteFolder('${dk}')"><i class="ti ti-x"></i></button>`:''}
     </div>
     <div class="day-tickets${isOpen?' open':''}" id="tickets-${dk}" ondragover="folderDragOver(event,'${dk}')" ondrop="folderDrop(event,'${dk}')" ondragleave="folderDragLeave(event,'${dk}')">`;
-    filteredTks.forEach(([id,tk])=>{const isSel=selectedIds.has(id);const privCount=tk.entries.filter(e=>e.private).length;
-      html+=`<div class="tk-item${(id===activeId&&!multiMode)||isSel?' active':''}${tk.archived?' archived':''}" id="tk-${esc(id)}" draggable="true" ondragstart="dragStart(event,'${escJs(id)}')" ondragend="dragEnd(event)" onclick="selectTicket('${escJs(id)}')">
-        <div class="tk-id-row">${multiMode?`<input type="checkbox" class="cb" ${isSel?'checked':''} onclick="event.stopPropagation();toggleSelect('${escJs(id)}')">`:''}<b>${esc(id)}</b></div>
-        <div class="tk-cnt">${tk.entries.length} ${tk.entries.length===1?'entrada':'entradas'}${tk.resolution?' · ✓':''}${privCount?' · 🔒'+privCount:''}</div>
-      </div>`;
-    });
+    html+=filteredTks.map(ticketItem).join('');
     if(!filteredTks.length&&!q)html+=`<div style="font-size:11px;color:#ccc;padding:3px 4px 5px;font-style:italic;">Vacía</div>`;
     html+='</div></div>';
   });
   const archTks=getTicketsForDay('__archived__',q);
-  if(!q||archTks.length){
-    const archOpen=(data.folders['__archived__']||{}).open;
+  if(!staleOnly&&(!q||archTks.length)){
+    const archOpen=(data.folders['__archived__']||{}).open||!!q;
     html+=`<div class="day-folder arch-folder" id="fold-__archived__"><div class="day-header${archOpen?' open':''}" ondragover="folderDragOver(event,'__archived__')" ondrop="folderDrop(event,'__archived__')" ondragleave="folderDragLeave(event,'__archived__')">
       <i class="ti ti-chevron-right fold-icon" onclick="toggleFolder('__archived__')"></i>
       <i class="ti ti-archive" style="font-size:12px;color:#bdbdbd;" onclick="toggleFolder('__archived__')"></i>
-      <span class="day-label" onclick="toggleFolder('__archived__')">Archivados</span>
+      <span class="day-label" onclick="toggleFolder('__archived__')">Cerrados y archivados</span>
       <span class="day-count">${archTks.length}</span>
     </div>
     <div class="day-tickets${archOpen?' open':''}" id="tickets-__archived__" ondragover="folderDragOver(event,'__archived__')" ondrop="folderDrop(event,'__archived__')" ondragleave="folderDragLeave(event,'__archived__')">`;
-    archTks.forEach(([id,tk])=>{html+=`<div class="tk-item archived${id===activeId?' active':''}" id="tk-${esc(id)}" draggable="true" ondragstart="dragStart(event,'${escJs(id)}')" ondragend="dragEnd(event)" onclick="selectTicket('${escJs(id)}')"><div class="tk-id-row"><b>${esc(id)}</b></div><div class="tk-cnt">${tk.entries.length} entradas</div></div>`;});
-    if(!archTks.length)html+=`<div style="font-size:11px;color:#ccc;padding:3px 4px 5px;font-style:italic;">Sin archivados</div>`;
+    if(archTks.length&&!q)html+='<button class="arch-clean" onclick="openLimpiar()"><i class="ti ti-eraser"></i> Limpiar tickets viejos...</button>';
+    html+=archTks.map(ticketItem).join('');
+    if(!archTks.length)html+=`<div style="font-size:11px;color:#ccc;padding:3px 4px 5px;font-style:italic;">Sin cerrados</div>`;
     html+='</div></div>';
   }
   if(!html)html='<div class="sb-empty">Sin tickets.</div>';
@@ -3459,8 +3601,9 @@ function folderDragLeave(e,dk){e.stopPropagation();document.getElementById('tick
 function folderDrop(e,dk){
   e.preventDefault();e.stopPropagation();
   if(dragId&&data.tickets[dragId]){
-    if(dk==='__archived__'){data.tickets[dragId].archived=true;data.tickets[dragId].folder='__archived__';if(!data.folders['__archived__'])data.folders['__archived__']={open:true,special:'archived'};}
-    else{data.tickets[dragId].folder=dk;data.tickets[dragId].archived=false;ensureFolder(dk);}
+    if(dk==='__archived__')archivarTicket(data.tickets[dragId]);
+    else if(data.tickets[dragId].archived)reabrirTicket(data.tickets[dragId],dk);
+    else{data.tickets[dragId].folder=dk;ensureFolder(dk);}
     save();renderSidebar();if(activeId===dragId)renderPanel();
   }
   document.querySelectorAll('.day-tickets').forEach(el=>el.classList.remove('drag-over'));dragId=null;
@@ -3469,14 +3612,20 @@ function folderDrop(e,dk){
 /* ══════════════════════════════════════════════
    RENDER PANEL & TIMELINE
 ══════════════════════════════════════════════ */
+function renderPanelTitle(){
+  const tk=data.tickets[activeId];if(!tk)return;
+  const st=staleTxt(tk);
+  const marca=tk.closed?'<span class="arch-badge cerrado">'+esc(tk.closed.toUpperCase())+'</span>':tk.archived?'<span class="arch-badge">ARCHIVADO</span>':st?'<span class="arch-badge stale">⏰ '+st+' sin movimiento</span>':'';
+  document.getElementById('panel-title').innerHTML='Ticket <span class="tid">'+esc(activeId)+'</span>'+marca;
+}
 function renderPanel(){
   const emp=document.getElementById('panel-empty'),main=document.getElementById('panel-main');
   if(!activeId||!data.tickets[activeId]){emp.style.display='block';main.style.display='none';return;}
   emp.style.display='none';main.style.display='flex';
   const tk=data.tickets[activeId];
-  const arch=tk.archived?'<span class="arch-badge">ARCHIVADO</span>':'';
-  document.getElementById('panel-title').innerHTML='Ticket <span class="tid">'+esc(activeId)+'</span>'+arch;
-  document.getElementById('lbl-archive').textContent=tk.archived?'Desarchivar':'Archivar';
+  renderPanelTitle();
+  document.querySelectorAll('.solo-activo').forEach(b=>b.style.display=tk.archived?'none':'');
+  document.getElementById('lbl-archive').textContent=tk.archived?'Reabrir':'Archivar';
   document.getElementById('tk-resolution').value=tk.resolution||'';
   renderStatusChips();renderTplChips();renderTimeline();suggestSmartTemplates(currentStatus);
 }
@@ -3746,7 +3895,17 @@ function genGenerar(){
   const fecha=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' - '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' H';
   const texto=[document.getElementById('g-quien').value,document.getElementById('g-area').value,document.getElementById('g-producto').value,document.getElementById('g-transporte').value,document.getElementById('g-reporte').value,document.getElementById('g-depto').value,document.getElementById('g-medio').value,document.getElementById('g-causa').value,document.getElementById('g-solucion').value,fecha].join(' | ');
   document.getElementById('g-resultado').value=texto;
-  genGuardarHistorial(texto);
+  genGuardarHistorial(texto);genUltimo={user:genCurrentUser,texto};
+}
+/* Lo que se corrige a mano en el cierre generado se guarda en su mismo registro del historial */
+let genUltimo=null;
+function genEditarResultado(){
+  const t=document.getElementById('g-resultado').value.trim();
+  if(!t||genUltimo?.user!==genCurrentUser)return;
+  const h=JSON.parse(localStorage.getItem('gen_hist_'+genCurrentUser)||'[]'),i=h.indexOf(genUltimo.texto);
+  if(i<0)return;
+  h[i]=genUltimo.texto=t;localStorage.setItem('gen_hist_'+genCurrentUser,JSON.stringify(h));
+  genMostrarHistorial(document.getElementById('g-search').value);
 }
 function genCopiar(){const ta=document.getElementById('g-resultado');navigator.clipboard.writeText(ta.value).catch(()=>{ta.select();document.execCommand('copy');});}
 function genGuardarHistorial(t){
@@ -3763,7 +3922,7 @@ function genMostrarHistorial(f=''){
 function genBuscar(v){genMostrarHistorial(v);}
 function genExportarCSV(){
   let h=JSON.parse(localStorage.getItem('gen_hist_'+genCurrentUser)||'[]');
-  dl('\uFEFFQUIEN|AREA|PRODUCTO|TRANSPORTE|REPORTE|DEPTO|MEDIO|CAUSA|SOLUCION|HORA\n'+h.join('\n'),'historial_noc.csv','text/csv;charset=utf-8');
+  dl('\uFEFFQUIEN|AREA|PRODUCTO|TRANSPORTE|REPORTE|DEPTO|MEDIO|CAUSA|SOLUCION|HORA\n'+h.map(x=>x.replace(/\s*\n\s*/g,' ')).join('\n'),'historial_noc.csv','text/csv;charset=utf-8');
 }
 function genLimpiarHistorial(){
   if(!confirm('⚠️ ¿Seguro que deseas eliminar todo el historial?'))return;
@@ -5021,7 +5180,13 @@ function syncFromStorage() {
     if (activeId && !data.tickets[activeId]) activeId = null;
     renderSidebar();
     if (!activeId) renderPanel();
-    else if (!editing('tk-timeline')) renderTimeline();
+    else {
+      renderPanelTitle();
+      const arch = data.tickets[activeId].archived;
+      document.querySelectorAll('.solo-activo').forEach(b => b.style.display = arch ? 'none' : '');
+      document.getElementById('lbl-archive').textContent = arch ? 'Reabrir' : 'Archivar';
+      if (!editing('tk-timeline')) renderTimeline();
+    }
     if (activeId && document.activeElement?.id !== 'tk-resolution')
       document.getElementById('tk-resolution').value = data.tickets[activeId].resolution || '';
     if (dashOpen) renderDashboard();
@@ -5129,7 +5294,7 @@ function gsExecuteSearch(q) {
       html += `<div class="gs-result" onclick="gsGoTicket('${escJs(id)}')">
         <i class="ti ti-ticket" style="color:var(--chip-color);font-size:16px;flex-shrink:0;margin-top:1px;"></i>
         <div class="gs-result-main">
-          <div class="gs-result-id">${gsHL(esc(id),ql)} <span style="font-size:10px;color:var(--text3);">${tk.entries.length} entradas</span></div>
+          <div class="gs-result-id">${gsHL(esc(id),ql)} <span style="font-size:10px;color:var(--text3);">${tk.entries.length} entradas${tk.closed?' · '+esc(tk.closed):tk.archived?' · Archivado':''}</span></div>
           <div class="gs-result-text">${last ? esc(last.comment) : 'Sin entradas'}</div>
         </div>
         <span class="gs-badge gs-badge-ticket">${last?.status||'—'}</span>
@@ -5405,7 +5570,7 @@ function suiteInitApp(){
   if(!data.folders['__archived__'])data.folders['__archived__']={open:false,special:'archived'};
   renderSidebar();
   const initIds=Object.keys(data.tickets);
-  if(initIds.length){activeId=initIds[0];renderPanel();}
+  if(initIds.length){activeId=initIds.find(id=>!data.tickets[id].archived)||initIds[0];renderPanel();}
   else document.getElementById('panel-empty').style.display='block';
   setNow();startClock();
 }
