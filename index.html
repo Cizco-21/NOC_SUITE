@@ -675,12 +675,11 @@ tbody td{padding:10px 12px;vertical-align:middle}
         <div style="font-size:11px;color:var(--text3);">Ticket Tracker · Generador de Cierre</div>
       </div>
     </div>
-    <input class="gen-input" id="suite-login-user" placeholder="Usuario" onkeydown="if(event.key==='Enter'){const p=document.getElementById('suite-login-pass');if(p.value.trim())suiteLogin();else p.focus();}" style="text-align:left;">
-    <input class="gen-input" type="password" id="suite-login-pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')suiteLogin()">
+    <input class="gen-input" id="suite-login-user" placeholder="Usuario" autocomplete="username" autofocus onkeydown="if(event.key==='Enter')suiteLogin()" style="text-align:left;">
     <button onclick="suiteLogin()" style="background:#3f51b5;color:#fff;border:none;border-radius:4px;padding:9px;font-size:13px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
       <i class="ti ti-arrow-right"></i> Ingresar
     </button>
-    <div id="suite-login-err" style="font-size:12px;color:#c62828;display:none;">❌ Usuario o contraseña incorrectos</div>
+    <div id="suite-login-err" style="font-size:12px;color:#c62828;display:none;">❌ Usuario no encontrado</div>
     <div style="font-size:10px;color:#bdbdbd;margin-top:4px;">GMELENDEZ — NOC Suite V.7.2</div>
   </div>
 </div>
@@ -3371,8 +3370,6 @@ function switchTab(tab){
 /* ══════════════════════════════════════════════
    GENERADOR DE CIERRE — Logic (Tab 2)
 ══════════════════════════════════════════════ */
-const GEN_USERS={gmelendez:'noc2026',admin:'admin123',dacornejo:'aguacate34',marortiz:'minsal2026',luamartinez:'luis2026',vblanco:'vanessa2026'};
-const GEN_NOMBRES={gmelendez:'GUILLERMO MELENDEZ',admin:'ADMINISTRADOR',dacornejo:'DANIEL CORNEJO',marortiz:'ELIZABETH ORTIZ',luamartinez:'LUIS MARTINEZ',vblanco:'VANESSA BLANCO'};
 const GEN_PRESETS_BASE=['Cliente reporta enlace caído, luego de validación, se solicita descartes a cliente. Posterior a reinicio eléctrico el servicio restablece.','En validación del enlace reportado, se identificó servicio operativo posterior a reinicio eléctrico aplicado sobre equipo en sitio.','Servicio afectado por corte de fibra ocasionado por incidente externo. Servicio restablecido.','Cliente solicita limpieza DHCP y ARP. Se realiza lo solicitado por cliente.'];
 const GEN_CAUSAS_FALLA=['Router inhibido','Obstrucción en el rectificador','Degradación','Red de cliente','Saturación','Puerto LAN desconectado','Energía interna','Hardware dañado en nodo','BUG en elemento de red','Atenuación','Falla en la red de transmisión','Firmware dañado','Conectividad','Equipo inhibido en nodo dependiente','Falla en equipo de fuerza en nodo dependiente','Patchcord dañado','Interfaz inhibida en nodo','Retiro de equipos por parte de cliente','Componente óptico dañado','Degradación en salida internacional','Power injector inhibido','Aparato telefónico de cliente dañado','Corte de fibra óptica'];
 const GEN_CAUSAS_SOL=['Limpieza DHCP y ARP','Sincronización en VERSA de CPE','Habilitación de sitios web','Cambio de DNS','Cambio a perfil de navegación','Apertura de puertos','Solicitud de información','Solicitud de configuración','Configuración de URL','Validación de configuración','Solicitud de monitoreo','Configuración de VLAN','Incremento ancho de banda','Decremento ancho de banda','Falla con aparato telefonico','Configurar VPN','Creación de usuarios VPN','Vista de monitoreo','Creación de usuarios LDAP','Registro DNS','RFO','Creación de usuarios Orion','Reserva de IP y MAC'];
@@ -5032,14 +5029,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 /* ══════════════════════════════════════════════
    UNIFIED LOGIN
 ══════════════════════════════════════════════ */
-const SUITE_USERS={gmelendez:'noc2026',admin:'admin123',dacornejo:'aguacate34',marortiz:'minsal2026',luamartinez:'luis2026',vblanco:'vanessa2026'};
+/* Sin contraseñas: el usuario solo separa historial y presets. No es un control de acceso. */
 const SUITE_NOMBRES={gmelendez:'GUILLERMO MELENDEZ',admin:'ADMINISTRADOR',dacornejo:'DANIEL CORNEJO',marortiz:'ELIZABETH ORTIZ',luamartinez:'LUIS MARTINEZ',vblanco:'VANESSA BLANCO'};
 let suiteUser=null;
+function suiteUserExists(u){return Object.hasOwn(SUITE_NOMBRES,u);}
 
 function suiteLogin(){
   const u=document.getElementById('suite-login-user').value.trim().toLowerCase();
-  const p=document.getElementById('suite-login-pass').value;
-  if(SUITE_USERS[u]&&SUITE_USERS[u]===p){
+  if(suiteUserExists(u)){
     localStorage.setItem('suite_session',u);
     suiteUser=u;
     document.getElementById('suite-login').style.display='none';
@@ -5054,7 +5051,6 @@ function suiteLogout(){
   localStorage.removeItem('suite_session');suiteUser=null;
   document.getElementById('suite-login').style.display='flex';
   document.getElementById('suite-login-user').value='';
-  document.getElementById('suite-login-pass').value='';
 }
 function suiteInitApp(){
   const nombre=SUITE_NOMBRES[suiteUser]||suiteUser.toUpperCase();
@@ -5091,13 +5087,10 @@ function suiteInitApp(){
 ══════════════════════════════════════════════ */
 loadDarkMode();
 suiteUser=localStorage.getItem('suite_session');
-if(suiteUser&&SUITE_USERS[suiteUser]){
+if(suiteUser&&suiteUserExists(suiteUser)){
   document.getElementById('suite-login').style.display='none';
   suiteInitApp();
 }
-/* FIX-10: Both login fields respond to Enter */
-document.getElementById('suite-login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')suiteLogin();});
-/* username already handles Enter inline */
 
 
 /* ══ OT TRACKER JS ══ */
