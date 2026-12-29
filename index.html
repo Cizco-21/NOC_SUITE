@@ -589,7 +589,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
 /* MODAL */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .modal-overlay.open{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;width:90%;max-width:860px;max-height:90vh;overflow-y:auto;padding:24px;position:relative}
+.modal{background:var(--surface,var(--card));border:1px solid var(--border2);border-radius:12px;width:90%;max-width:860px;max-height:90vh;overflow-y:auto;padding:24px;position:relative}
 .modal-close{position:absolute;top:12px;right:12px;background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
 .modal-close:hover{color:var(--text)}
 .export-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -1124,7 +1124,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
     <button class="modal-close" onclick="closeBackupModal()"><i class="ti ti-x"></i></button>
     <h3><i class="ti ti-database" style="color:#3f51b5;"></i> Backup / Restore</h3>
     <div style="font-size:12px;color:var(--text2);background:var(--sb-active);border-radius:3px;padding:8px 10px;line-height:1.6;border:1px solid var(--border2);">
-      <b>Backup:</b> Descarga un JSON con todos tus tickets, sesiones, carpetas, configuración y estados.<br>
+      <b>Backup:</b> Descarga un JSON con todos tus tickets, sesiones, horas extra (OT), carpetas, configuración y estados.<br>
       <b>Restore:</b> Carga ese JSON para restaurar en otra computadora o recuperar datos.
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1512,7 +1512,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       style="padding:10px 18px;font-size:12px;font-weight:bold;color:#fff;cursor:pointer;border-bottom:2px solid #7c83d6;margin-bottom:-2px;display:flex;align-items:center;gap:6px;transition:color .15s,border-color .15s;user-select:none;">
       <i class="ti ti-plus"></i> Nuevo Registro
     </div>
-    <div class="ot-nav-btn" onclick="otNav('registros',this)"
+    <div class="ot-nav-btn" id="otnav-registros" onclick="otNav('registros',this)"
       style="padding:10px 18px;font-size:12px;font-weight:bold;color:#6a7099;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;display:flex;align-items:center;gap:6px;transition:color .15s,border-color .15s;user-select:none;">
       <i class="ti ti-list"></i> Registros
     </div>
@@ -1818,6 +1818,73 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
   </div>
 </div>
 
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="mod-edit">
+  <div class="modal" id="edit-form">
+    <button class="modal-close" onclick="otCloseModal('mod-edit')">✕</button>
+    <div class="card-title" style="margin-bottom:16px">Editar Registro</div>
+    <input type="hidden" id="edit-rec-id">
+    <div class="grid grid-4">
+      <div class="field"><label>Fecha</label><input type="date" id="e-fecha"></div>
+      <div class="field"><label>Hora de Escalamiento</label><input type="text" id="e-hora-contacto" placeholder="HH:MM" maxlength="5" oninput="otFmtTime(this)"></div>
+      <div class="field"><label>Contacto</label><input type="text" id="e-contacto" placeholder=""></div>
+      <div class="field"><label>Cargo</label><input type="text" id="e-cargo" placeholder=""></div>
+      <div class="field"><label>Número de Ticket</label><input type="text" id="e-ticket" placeholder=""></div>
+      <div class="field span-2"><label>Canal de Entrada</label><div class="toggle-group" id="etg-canal">
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-canal','sel-blue')">📞 Llamada</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-canal','sel-blue')">💬 Mensaje</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-canal','sel-blue')">📧 Correo</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-canal','sel-blue')">🎟 Ticket</button>
+        </div></div>
+      <div class="field"><label>Duración Total</label><div class="duration-display" id="e-dur-display">— : —</div></div>
+      <div class="field"><label>Fecha Inicio</label><input type="date" id="e-fecha-inicio" onchange="calcEditDuration()"></div>
+      <div class="field"><label>Hora Inicio</label><input type="text" id="e-inicio" placeholder="HH:MM" maxlength="5" oninput="otFmtTime(this);calcEditDuration()"></div>
+      <div class="field"><label>Fecha Fin</label><input type="date" id="e-fecha-fin" onchange="calcEditDuration()"></div>
+      <div class="field"><label>Hora Fin</label><input type="text" id="e-fin" placeholder="HH:MM" maxlength="5" oninput="otFmtTime(this);calcEditDuration()"></div>
+      <div class="field"><label>Horario Laboral: desde</label><input type="text" id="e-hl-i" placeholder="HH:MM" maxlength="5" oninput="otFmtTime(this);calcEditDuration()"></div>
+      <div class="field"><label>Horario Laboral: hasta</label><input type="text" id="e-hl-f" placeholder="HH:MM" maxlength="5" oninput="otFmtTime(this);calcEditDuration()"></div>
+      <div class="field span-2"><label>Categoría</label><div class="toggle-group" id="etg-cat">
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">Firewall</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">VERSA</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">Conectividad</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">MPLS</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">Orientación</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">DNS</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">VPN</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-cat','sel-blue')">Otro</button>
+        </div></div>
+      <div class="field span-2"><label>Severidad</label><div class="toggle-group" id="etg-sev">
+          <button class="toggle-btn" data-cls="sel-red" onclick="otEditToggle(this,'etg-sev','sel-red')">🔴 Crítico</button>
+          <button class="toggle-btn" data-cls="sel-yellow" onclick="otEditToggle(this,'etg-sev','sel-yellow')">🟠 Alto</button>
+          <button class="toggle-btn" data-cls="sel-green" onclick="otEditToggle(this,'etg-sev','sel-green')">🟡 Medio</button>
+          <button class="toggle-btn" data-cls="sel-purple" onclick="otEditToggle(this,'etg-sev','sel-purple')">🟢 Bajo</button>
+        </div></div>
+      <div class="field span-2"><label>Estado de Resolución</label><div class="toggle-group" id="etg-estado">
+          <button class="toggle-btn" data-cls="sel-green" onclick="otEditToggle(this,'etg-estado','sel-green')">✅ Resuelto</button>
+          <button class="toggle-btn" data-cls="sel-blue" onclick="otEditToggle(this,'etg-estado','sel-blue')">🔄 En Seguimiento</button>
+          <button class="toggle-btn" data-cls="sel-yellow" onclick="otEditToggle(this,'etg-estado','sel-yellow')">⬆ Escalado</button>
+          <button class="toggle-btn" data-cls="sel-red" onclick="otEditToggle(this,'etg-estado','sel-red')">⏳ Pend. Cliente</button>
+        </div></div>
+      <div class="field span-2"><label>¿El escalamiento era evitable?</label><div class="toggle-group" id="etg-evitable">
+          <button class="toggle-btn" data-cls="sel-red" onclick="otEditToggle(this,'etg-evitable','sel-red')">Sí</button>
+          <button class="toggle-btn" data-cls="sel-yellow" onclick="otEditToggle(this,'etg-evitable','sel-yellow')">Parcialmente</button>
+          <button class="toggle-btn" data-cls="sel-green" onclick="otEditToggle(this,'etg-evitable','sel-green')">No</button>
+        </div></div>
+      <div class="field span-2"><label>¿Documentación Antes del Escalamiento?</label><div class="toggle-group" id="etg-doc">
+          <button class="toggle-btn" data-cls="sel-green" onclick="otEditToggle(this,'etg-doc','sel-green')">Sí</button>
+          <button class="toggle-btn" data-cls="sel-red" onclick="otEditToggle(this,'etg-doc','sel-red')">No</button>
+          <button class="toggle-btn" data-cls="sel-purple" onclick="otEditToggle(this,'etg-doc','sel-purple')">N/A</button>
+        </div></div>
+      <div class="field span-4"><label>Motivo del Contacto</label><textarea id="e-motivo"></textarea></div>
+      <div class="field span-4"><label>Actividad Realizada</label><textarea id="e-actividad"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="otCloseModal('mod-edit')">Cancelar</button>
+      <button class="btn btn-primary" onclick="otSaveEdit()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL EXPORT -->
 <div class="modal-overlay" id="mod-exp">
   <div class="modal" style="max-width:360px">
@@ -1974,6 +2041,9 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
   </div>
 </div>
 
+<!-- Marco oculto para imprimir / exportar a PDF -->
+<iframe id="print-frame" title="Impresión" aria-hidden="true" tabindex="-1" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;"></iframe>
+
 <script>
 /* ══════════════════════════════════════════════
    CONSTANTS & STATE
@@ -2005,7 +2075,25 @@ let dashFilterStatus=null;
 function load(){
   try{const raw=localStorage.getItem(SK);if(raw){const d=JSON.parse(raw);data={...data,...d};if(!d.statuses||!d.statuses.length)data.statuses=[...DEF_STATUS];if(!d.templates)data.templates=[...DEF_TPLS];if(!d.custom_folders)data.custom_folders={};if(!d.ac_phrases)data.ac_phrases=[...DEF_AC];}}catch(e){}
 }
-function save(){try{localStorage.setItem(SK,JSON.stringify(data));}catch(e){}}
+/* Guarda y avisa si el navegador no pudo (p. ej. almacenamiento lleno) */
+const storeFailed=new Set(); // claves con cambios que aún no se pudieron guardar
+function storeSet(key,value){
+  let ok=true;
+  try{localStorage.setItem(key,value);storeFailed.delete(key);}
+  catch(e){storeFailed.add(key);ok=false;}
+  storeWarn(storeFailed.size>0);
+  return ok;
+}
+function storeWarn(show){
+  let el=document.getElementById('store-warn');
+  if(!show){if(el)el.remove();return;}
+  if(el)return;
+  el=document.createElement('div');el.id='store-warn';el.setAttribute('role','alert');
+  el.style.cssText='position:fixed;top:0;left:0;right:0;z-index:10000;background:#c62828;color:#fff;padding:9px 16px;font-size:13px;font-weight:bold;text-align:center;';
+  el.textContent='⚠️ El último cambio NO se guardó: el almacenamiento del navegador está lleno o bloqueado. Descarga un backup y elimina tickets o sesiones antiguas.';
+  document.body.appendChild(el);
+}
+function save(){return storeSet(SK,JSON.stringify(data));}
 function pad(v){return String(v).padStart(2,'0');}
 function nowDate(){const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());}
 function nowTime(){const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
@@ -2013,6 +2101,9 @@ function fmtDate(d){if(!d)return'';const[y,m,day]=d.split('-');return day+'/'+m+
 function todayKey(){return nowDate();}
 function ensureFolder(dk){if(!data.folders[dk])data.folders[dk]={open:true,custom:false};}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+/* Texto seguro dentro de un manejador inline: onclick="fn('${escJs(x)}')" */
+function escJs(s){return esc(String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
+function dayKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function dl(content,name,mime){const blob=new Blob([content],{type:mime||'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
 
 function folderLabel(dk){
@@ -2110,7 +2201,7 @@ function renderStatusChips(){
     return`<button class="s-chip${isSel?' sel':''}" data-idx="${i}" data-s="${esc(s.label)}"
       style="background:${isSel?s.sel_bg:s.bg};color:${isSel?'#fff':s.color};border-color:${isSel?s.sel_bg:s.color+'44'};"
       draggable="true" ondragstart="chipDragStart(event,${i})" ondragover="chipDragOver(event,${i})"
-      ondrop="chipDrop(event,${i})" ondragend="chipDragEnd()" onclick="selectStatus('${esc(s.label)}')">${esc(s.label)}</button>`;
+      ondrop="chipDrop(event,${i})" ondragend="chipDragEnd()" onclick="selectStatus('${escJs(s.label)}')">${esc(s.label)}</button>`;
   }).join('');
 }
 function chipDragStart(e,i){chipDragIdx=i;setTimeout(()=>document.querySelectorAll('.s-chip')[i]?.classList.add('chip-dragging'),0);}
@@ -2127,10 +2218,10 @@ function suggestSmartTemplates(statusLabel){
   if(hints.length){
     hint.style.display='flex';
     const sorted=[...data.templates].sort((a,b)=>(hints.includes(a)?-1:0)-(hints.includes(b)?-1:0));
-    row.innerHTML=sorted.map(t=>`<button class="tpl-chip" style="${hints.includes(t)?'background:#e8f5e9;border-color:#a5d6a7;color:#2e7d32;':''}" title="${esc(t)}" onclick="insertTemplateByText('${esc(t)}')">${hints.includes(t)?'✦ ':'+ '}${esc(t)}</button>`).join('');
+    row.innerHTML=sorted.map(t=>`<button class="tpl-chip" style="${hints.includes(t)?'background:#e8f5e9;border-color:#a5d6a7;color:#2e7d32;':''}" title="${esc(t)}" onclick="insertTemplateByText('${escJs(t)}')">${hints.includes(t)?'✦ ':'+ '}${esc(t)}</button>`).join('');
   } else {hint.style.display='none';renderTplChips();}
 }
-function renderTplChips(){const row=document.getElementById('tpl-chips-row');row.innerHTML=data.templates.map(t=>`<button class="tpl-chip" title="${esc(t)}" onclick="insertTemplateByText('${esc(t)}')">+ ${esc(t)}</button>`).join('');}
+function renderTplChips(){const row=document.getElementById('tpl-chips-row');row.innerHTML=data.templates.map(t=>`<button class="tpl-chip" title="${esc(t)}" onclick="insertTemplateByText('${escJs(t)}')">+ ${esc(t)}</button>`).join('');}
 function insertTemplateByText(t){const ta=document.getElementById('tk-comment');const v=ta.value.trim();ta.value=v+(v?'. ':'')+t;ta.focus();closeAC();}
 
 /* ══════════════════════════════════════════════
@@ -2147,7 +2238,7 @@ function onACInput(){
   const candidates=buildACCandidates().filter(p=>p.toLowerCase().includes(val.toLowerCase())&&p.toLowerCase()!==val.toLowerCase()).slice(0,7);
   if(!candidates.length){closeAC();return;}
   acIdx=-1;
-  box.innerHTML=candidates.map((p,i)=>`<div class="ac-item" data-i="${i}" onmousedown="applyAC(event,'${esc(p)}')">${highlightMatch(esc(p),esc(val))}<span class="ac-tag">sugerencia</span></div>`).join('');
+  box.innerHTML=candidates.map((p,i)=>`<div class="ac-item" data-i="${i}" onmousedown="applyAC(event,'${escJs(p)}')">${highlightMatch(esc(p),esc(val))}<span class="ac-tag">sugerencia</span></div>`).join('');
   box.style.display='block';
 }
 function highlightMatch(text,q){return text.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark class="hist-match">$1</mark>');}
@@ -2325,15 +2416,25 @@ function parseImportPaste(){
   if(txt.startsWith('[')||txt.startsWith('{'))parseImportJSON(txt);
   else parseImportCSV(txt);
 }
+/* Lee CSV con comillas, comas, celdas vacías y saltos de línea dentro de una celda */
+function csvRows(txt){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}
+    else if(c!=='\r')cell+=c;
+  }
+  row.push(cell);rows.push(row);
+  return rows.map(r=>r.map(v=>v.trim())).filter(r=>r.some(v=>v));
+}
 function parseImportCSV(txt){
-  const lines=txt.trim().split('\n').filter(l=>l.trim());
-  if(lines.length<2){alert('CSV debe tener encabezados y al menos una fila.');return;}
-  importHeaders=lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
-  importedRows=lines.slice(1).map(line=>{
-    const vals=line.match(/("([^"]*)")|([^,]*)/g)||[];
-    const clean=vals.filter((_,i)=>i%2===0).map(v=>v.replace(/^"|"$/g,'').trim());
-    const obj={};importHeaders.forEach((h,i)=>obj[h]=clean[i]||'');return obj;
-  });
+  const rows=csvRows(txt.replace(/^\uFEFF/,''));
+  if(rows.length<2){alert('CSV debe tener encabezados y al menos una fila.');return;}
+  importHeaders=rows[0];
+  importedRows=rows.slice(1).map(vals=>{const obj={};importHeaders.forEach((h,i)=>obj[h]=vals[i]||'');return obj;});
   showImportPreview();
 }
 function parseImportJSON(txt){
@@ -2473,7 +2574,7 @@ function renderDashboard(){
     const lastComment=lastEntry?.comment||'Sin comentarios';
     const stPill=lastEntry?.status?`<span class="dash-status-pill" style="background:${st.sel_bg||'#9e9e9e'};color:#fff;">${esc(lastEntry.status)}</span>`:'';
     const privCount=tk.entries.filter(e=>e.private).length;
-    return`<div class="dash-card" onclick="selectTicket('${esc(id)}')">
+    return`<div class="dash-card" onclick="selectTicket('${escJs(id)}')">
       <div class="dash-card-head">
         <i class="ti ti-ticket" style="color:#9fa8da;font-size:16px;"></i>
         <span class="dash-card-id">${esc(id)}</span>
@@ -2667,9 +2768,9 @@ async function callAI(messages,systemPrompt='',maxTokens=800){
 function buildTicketContext(){
   if(!activeId||!data.tickets[activeId])return null;
   const tk=data.tickets[activeId];
-  const entries=[...tk.entries].sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
+  const entries=getEntries(activeId,false); // las notas privadas nunca se envían a la IA
   const lines=[`TICKET ID: ${activeId}`,'HISTORIAL:'];
-  entries.forEach(e=>lines.push(`  ${fmtDate(e.date)} ${e.time} [${e.status||'—'}]${e.private?' [PRIVADO]':''} — ${e.comment}`));
+  entries.forEach(e=>lines.push(`  ${fmtDate(e.date)} ${e.time} [${e.status||'—'}] — ${e.comment}`));
   if(tk.resolution)lines.push('RESOLUCIÓN ACTUAL:',tk.resolution);
   return lines.join('\n');
 }
@@ -2755,12 +2856,14 @@ function openBackupModal(){
   const sesEntries=Object.values(sesData.sessions||{}).reduce((sum,s)=>sum+s.entries.length,0);
   const crisisSes=Object.values(sesData.sessions||{}).filter(s=>s.crisis).length;
   // Size estimate (all modules)
-  const totalSize = Math.round((JSON.stringify(data).length + JSON.stringify(sesData).length) / 1024);
+  const totalSize = Math.round((JSON.stringify(data).length + JSON.stringify(sesData).length + JSON.stringify(otLoad()).length) / 1024);
   document.getElementById('backup-stats').innerHTML=
     `<b style="color:var(--chip-color)">Tracker</b><br>`+
     `🎫 Tickets: <b>${tks}</b> · 💬 Entradas: <b>${entries}</b> · 📁 Carpetas: <b>${folders}</b> · ✅ Con resolución: <b>${withRes}</b><br>`+
     `<b style="color:#f57f17;margin-top:4px;display:block">Sesiones</b>`+
     `📋 Sesiones: <b>${sesCount}</b> · 📝 Notas: <b>${sesEntries}</b>${crisisSes?` · 🚨 Crisis: <b>${crisisSes}</b>`:''}<br>`+
+    `<b style="color:#2e7d32;margin-top:4px;display:block">OT Tracker</b>`+
+    `⏱ Registros de horas extra: <b>${otLoad().length}</b><br>`+
     `<b style="color:var(--text3);margin-top:4px;display:block">General</b>`+
     `📦 Tamaño estimado: <b>${totalSize} KB</b>`;
   document.getElementById('backup-status').style.display='none';
@@ -2776,7 +2879,7 @@ function doBackup(){
   const {key:_k, ...aiCfgSafe} = aiCfg;
 
   const payload={
-    _version:'7.1',
+    _version:'7.5',
     _exported:new Date().toISOString(),
     _app:'NOC Suite',
     _user: suiteUser||'unknown',
@@ -2784,6 +2887,8 @@ function doBackup(){
     tracker: {...data},
     // Sessions data
     sessions: sesData,
+    // Horas extra (OT Tracker)
+    ot: otLoad(),
     // Generador data (per user)
     generador: {
       user: genCurrentUser,
@@ -2794,7 +2899,7 @@ function doBackup(){
     aiConfig: aiCfgSafe
   };
   dl(JSON.stringify(payload,null,2),'NOC_suite_backup_'+nowDate()+'.json','application/json');
-  showBackupStatus('✅ Backup completo: tracker + sesiones + generador descargado.');
+  showBackupStatus('✅ Backup completo: tracker + sesiones + horas extra + generador descargado.');
 }
 /* FIX-5+6: doRestore handles both old format (v3.x) and new full-suite format (v7.x) */
 function doRestore(file){
@@ -2816,6 +2921,8 @@ function doRestore(file){
         ? Object.keys(parsed.tracker?.tickets||{}).length
         : Object.keys(parsed.tickets||{}).length;
       const sesCount = isNewFormat ? Object.keys(parsed.sessions?.sessions||{}).length : 0;
+      const hasOT = Array.isArray(parsed.ot); // los backups anteriores no traen horas extra
+      const otInfo = hasOT ? String(parsed.ot.length) : 'no incluidas (se conservan las actuales)';
 
       if(!confirm(
         `¿Restaurar este backup?
@@ -2823,8 +2930,9 @@ function doRestore(file){
 Formato: ${isNewFormat?'Suite V7+':'Tracker legacy'}
 Tickets: ${ticketCount}
 Sesiones: ${sesCount}
+Horas extra: ${otInfo}
 
-Se reemplazarán todos los datos actuales.`
+Se reemplazarán los datos actuales.`
       )) return;
 
       if(isNewFormat){
@@ -2834,6 +2942,8 @@ Se reemplazarán todos los datos actuales.`
         save();
         // Restore sessions
         if(sessions){ sesData = sessions; sesSave(); }
+        // Restore horas extra (solo si el backup las trae)
+        if(hasOT) otSave(parsed.ot);
         // Restore generador data for current user
         if(generador && genCurrentUser){
           if(generador.presets) localStorage.setItem('gen_presets_'+genCurrentUser, JSON.stringify(generador.presets));
@@ -2842,7 +2952,7 @@ Se reemplazarán todos los datos actuales.`
         }
         // Restore AI config (no key — user must re-enter)
         if(aiConfig) localStorage.setItem('noc_ai_cfg', JSON.stringify(aiConfig));
-        showBackupStatus(`✅ Suite restaurada: ${ticketCount} tickets + ${sesCount} sesiones cargadas.`);
+        showBackupStatus(`✅ Suite restaurada: ${ticketCount} tickets + ${sesCount} sesiones cargadas. Horas extra: ${otInfo}.`);
       } else {
         // Legacy format: only tracker data
         const{_version,_exported,_app,...restored}=parsed;
@@ -2856,7 +2966,10 @@ Se reemplazarán todos los datos actuales.`
       const ids=Object.keys(data.tickets);
       if(ids.length){activeId=ids[0];renderPanel();}
       sesRenderList();
+      otRenderTable();
+      const restoreMsg=document.getElementById('backup-status').textContent;
       openBackupModal(); // refresh stats
+      showBackupStatus(restoreMsg); // openBackupModal oculta el mensaje
     }catch(e){showBackupStatus('❌ Error al leer el archivo: '+e.message);}
   };
   reader.readAsText(file);
@@ -2870,11 +2983,14 @@ function showBackupStatus(msg){
 }
 /* FIX-5+6: clearAllData now clears tracker + sessions + generador */
 function clearAllData(){
-  if(!confirm('⚠️ ¿Borrar TODOS los datos de la Suite?\nEsto incluye tickets, sesiones e historial del generador.\nEsta acción no se puede deshacer.\n\nSe recomienda hacer un backup primero.'))return;
+  if(!confirm('⚠️ ¿Borrar TODOS los datos de la Suite?\nEsto incluye tickets, sesiones, horas extra (OT) e historial del generador.\nEsta acción no se puede deshacer.\n\nSe recomienda hacer un backup primero.'))return;
   // Clear tracker
   data={tickets:{},folders:{},custom_folders:{},statuses:[...DEF_STATUS],templates:[...DEF_TPLS],ac_phrases:[...DEF_AC],turno:null};
   activeId=null;save();renderSidebar();renderPanel();
+  // Clear horas extra
+  localStorage.removeItem(OT_SK);otRenderTable();
   // Clear sessions
+  sesCrisisOff();
   sesData={sessions:{},activeSession:null};
   sesActiveSid=null;sesSave();sesRenderList();
   document.getElementById('ses-panel').style.display='none';
@@ -2946,7 +3062,9 @@ function cerrarTurno(){
   const diff=Math.floor((Date.now()-start)/60000);
   const lines=['RESUMEN DE TURNO — HANDOFF','='.repeat(44),'Agente: '+data.turno.nombre,'Inicio: '+start.toLocaleString('es-SV'),'Cierre: '+new Date().toLocaleString('es-SV'),'Duración: '+pad(Math.floor(diff/60))+'h '+pad(diff%60)+'m','Tickets trabajados: '+tksWorked.length,'','RESUMEN POR TICKET','—'.repeat(30),''];
   tksWorked.forEach(([id,tk])=>{
-    const lastEntry=tk.entries.reduce((a,b)=>a.id>b.id?a:b,tk.entries[0]);
+    const visibles=tk.entries.filter(e=>!e.private);
+    if(!visibles.length){lines.push('► '+id,'  (solo notas privadas)');if(tk.resolution)lines.push('  RESOLUCIÓN: '+tk.resolution);lines.push('');return;}
+    const lastEntry=visibles.reduce((a,b)=>a.id>b.id?a:b);
     lines.push('► '+id,'  Último estado: '+(lastEntry.status||'—'),'  Última actualización: '+fmtDate(lastEntry.date)+' '+lastEntry.time,'  '+lastEntry.comment);
     if(tk.resolution)lines.push('  RESOLUCIÓN: '+tk.resolution);
     const filtered=tk.entries.filter(e=>new Date(e.id)>=start&&!e.private).sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
@@ -2991,8 +3109,8 @@ function renderSidebar(){
     </div>
     <div class="day-tickets${isOpen?' open':''}" id="tickets-${dk}" ondragover="folderDragOver(event,'${dk}')" ondrop="folderDrop(event,'${dk}')" ondragleave="folderDragLeave(event,'${dk}')">`;
     filteredTks.forEach(([id,tk])=>{const isSel=selectedIds.has(id);const privCount=tk.entries.filter(e=>e.private).length;
-      html+=`<div class="tk-item${(id===activeId&&!multiMode)||isSel?' active':''}${tk.archived?' archived':''}" id="tk-${id}" draggable="true" ondragstart="dragStart(event,'${id}')" ondragend="dragEnd(event)" onclick="selectTicket('${id}')">
-        <div class="tk-id-row">${multiMode?`<input type="checkbox" class="cb" ${isSel?'checked':''} onclick="event.stopPropagation();toggleSelect('${id}')">`:''}<b>${esc(id)}</b></div>
+      html+=`<div class="tk-item${(id===activeId&&!multiMode)||isSel?' active':''}${tk.archived?' archived':''}" id="tk-${esc(id)}" draggable="true" ondragstart="dragStart(event,'${escJs(id)}')" ondragend="dragEnd(event)" onclick="selectTicket('${escJs(id)}')">
+        <div class="tk-id-row">${multiMode?`<input type="checkbox" class="cb" ${isSel?'checked':''} onclick="event.stopPropagation();toggleSelect('${escJs(id)}')">`:''}<b>${esc(id)}</b></div>
         <div class="tk-cnt">${tk.entries.length} ${tk.entries.length===1?'entrada':'entradas'}${tk.resolution?' · ✓':''}${privCount?' · 🔒'+privCount:''}</div>
       </div>`;
     });
@@ -3009,7 +3127,7 @@ function renderSidebar(){
       <span class="day-count">${archTks.length}</span>
     </div>
     <div class="day-tickets${archOpen?' open':''}" id="tickets-__archived__" ondragover="folderDragOver(event,'__archived__')" ondrop="folderDrop(event,'__archived__')" ondragleave="folderDragLeave(event,'__archived__')">`;
-    archTks.forEach(([id,tk])=>{html+=`<div class="tk-item archived${id===activeId?' active':''}" id="tk-${id}" draggable="true" ondragstart="dragStart(event,'${id}')" ondragend="dragEnd(event)" onclick="selectTicket('${id}')"><div class="tk-id-row"><b>${esc(id)}</b></div><div class="tk-cnt">${tk.entries.length} entradas</div></div>`;});
+    archTks.forEach(([id,tk])=>{html+=`<div class="tk-item archived${id===activeId?' active':''}" id="tk-${esc(id)}" draggable="true" ondragstart="dragStart(event,'${escJs(id)}')" ondragend="dragEnd(event)" onclick="selectTicket('${escJs(id)}')"><div class="tk-id-row"><b>${esc(id)}</b></div><div class="tk-cnt">${tk.entries.length} entradas</div></div>`;});
     if(!archTks.length)html+=`<div style="font-size:11px;color:#ccc;padding:3px 4px 5px;font-style:italic;">Sin archivados</div>`;
     html+='</div></div>';
   }
@@ -3277,7 +3395,7 @@ function genCargarPresets(){
   const preset=document.getElementById('g-preset');
   preset.innerHTML='<option></option>';
   const custom=JSON.parse(localStorage.getItem('gen_presets_'+genCurrentUser)||'[]');
-  [...GEN_PRESETS_BASE,...custom].forEach(p=>preset.innerHTML+=`<option>${p}</option>`);
+  [...GEN_PRESETS_BASE,...custom].forEach(p=>preset.innerHTML+=`<option>${esc(p)}</option>`);
 }
 function genUsarPreset(){document.getElementById('g-solucion').value=document.getElementById('g-preset').value;}
 function genGuardarPreset(){
@@ -3325,15 +3443,13 @@ function genMostrarHistorial(f=''){
   let h=JSON.parse(localStorage.getItem('gen_hist_'+genCurrentUser)||'[]');
   const el=document.getElementById('g-historial');
   el.innerHTML='<div class="gen-historial"><h3>📜 Historial de cierres</h3>';
-  h.filter(x=>x.toLowerCase().includes(f.toLowerCase())).forEach(r=>{el.innerHTML+=`<div class="gen-registro">${r}</div>`;});
+  h.filter(x=>x.toLowerCase().includes(f.toLowerCase())).forEach(r=>{el.innerHTML+=`<div class="gen-registro">${esc(r)}</div>`;});
   el.innerHTML+='</div>';
 }
 function genBuscar(v){genMostrarHistorial(v);}
 function genExportarCSV(){
   let h=JSON.parse(localStorage.getItem('gen_hist_'+genCurrentUser)||'[]');
-  const a=document.createElement('a');
-  a.href='data:text/csv;charset=utf-8,QUIEN|AREA|PRODUCTO|TRANSPORTE|REPORTE|DEPTO|MEDIO|CAUSA|SOLUCION|HORA\n'+h.join('\n');
-  a.download='historial_noc.csv';a.click();
+  dl('\uFEFFQUIEN|AREA|PRODUCTO|TRANSPORTE|REPORTE|DEPTO|MEDIO|CAUSA|SOLUCION|HORA\n'+h.join('\n'),'historial_noc.csv','text/csv;charset=utf-8');
 }
 function genLimpiarHistorial(){
   if(!confirm('⚠️ ¿Seguro que deseas eliminar todo el historial?'))return;
@@ -3405,9 +3521,11 @@ let sesClockInt = null;
 let sesCrisisInterval = null;
 let sesCrisisStart = null;
 let sesCrisisActive = false;
+let sesCrisisSid = null; // sesión a la que pertenece la crisis
 
 /* ══ PERSISTENCE ══ */
 function sesLoad() {
+  if (storeFailed.has(SES_SK)) return; // no pisar cambios que solo están en memoria
   try {
     const r = localStorage.getItem(SES_SK);
     if (r) {
@@ -3417,7 +3535,7 @@ function sesLoad() {
   } catch(e) {}
 }
 function sesSave() {
-  try { localStorage.setItem(SES_SK, JSON.stringify(sesData)); } catch(e) {}
+  return storeSet(SES_SK, JSON.stringify(sesData));
 }
 
 /* ══ CLOCK ══ */
@@ -3500,6 +3618,7 @@ function sesSelectSession(sid) {
 function sesDeleteSession() {
   if (!sesActiveSid) return;
   if (!confirm('¿Eliminar esta sesión y todas sus notas?')) return;
+  if (sesActiveSid === sesCrisisSid) sesCrisisOff();
   delete sesData.sessions[sesActiveSid];
   sesActiveSid = null;
   sesSave();
@@ -3542,7 +3661,7 @@ function sesAddEntry() {
     id: Date.now(), date, time, type, speaker, text,
     attachment: null,
     crossRef: null,  // { ticketId, entryId, direction: 'pushed'|'pulled' }
-    isCrisis: sesCrisisActive
+    isCrisis: sesCrisisActive && sesActiveSid === sesCrisisSid
   };
 
   sesData.sessions[sesActiveSid].entries.unshift(entry);
@@ -3665,7 +3784,7 @@ function sesHandleMention(ta) {
     if (matches.length) {
       box.style.display = 'block';
       box.innerHTML = matches.map(p =>
-        `<div class="mention-item" onmousedown="sesMentionSelect('${esc(p.nombre)}', ${lastAt})">
+        `<div class="mention-item" onmousedown="sesMentionSelect('${escJs(p.nombre)}', ${lastAt})">
           👤 <b>${esc(p.nombre)}</b>${p.rol ? ' <span style="opacity:.6;font-size:10px;">'+esc(p.rol)+'</span>' : ''}
         </div>`).join('');
       return;
@@ -3688,10 +3807,10 @@ function sesHandleMention(ta) {
   box.style.display = 'block';
   box.innerHTML = matches.map((p, i) => {
     const fromPrev = fromSession.includes(p);
-    return `<div class="mention-item" onmousedown="sesApplyAC(event,'${esc(p)}')"
+    return `<div class="mention-item" onmousedown="sesApplyAC(event,'${escJs(p)}')"
       style="${fromPrev?'border-left:2px solid var(--chip-color);':''}">
       ${fromPrev ? '<i class="ti ti-history" style="font-size:11px;opacity:.6;"></i>' : '<i class="ti ti-sparkles" style="font-size:11px;opacity:.5;"></i>'}
-      <span>${p.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark style="background:var(--hist-match);">$1</mark>')}</span>
+      <span>${esc(p).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark style="background:var(--hist-match);">$1</mark>')}</span>
       <span class="ac-tag">${fromPrev?'historial':'quick'}</span>
     </div>`;
   }).join('');
@@ -3735,8 +3854,8 @@ function sesRenderTicketLinks() {
     const linked = s.linkedTickets.includes(tid);
     const tk = data.tickets[tid];
     return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;">
-      <input type="checkbox" ${linked ? 'checked' : ''} onchange="sesToggleTicket('${tid}',this.checked)" style="accent-color:#3f51b5;cursor:pointer;">
-      <span onclick="sesGoToTicket('${tid}')" style="font-size:12px;font-weight:bold;color:var(--chip-color);cursor:pointer;text-decoration:underline;">${esc(tid)}</span>
+      <input type="checkbox" ${linked ? 'checked' : ''} onchange="sesToggleTicket('${escJs(tid)}',this.checked)" style="accent-color:#3f51b5;cursor:pointer;">
+      <span onclick="sesGoToTicket('${escJs(tid)}')" style="font-size:12px;font-weight:bold;color:var(--chip-color);cursor:pointer;text-decoration:underline;">${esc(tid)}</span>
       <span style="font-size:10px;color:var(--text3);">${tk.entries.length} ent.</span>
     </div>`;
   }).join('');
@@ -3813,9 +3932,9 @@ function sesMountLinkedBadges() {
   if (!el || !sesActiveSid || !sesData.sessions[sesActiveSid]) return;
   const linked = sesData.sessions[sesActiveSid].linkedTickets || [];
   el.innerHTML = linked.map(tid =>
-    `<span class="tk-badge-link" onclick="sesGoToTicket('${esc(tid)}')" title="Abrir ${esc(tid)} en Tracker">
+    `<span class="tk-badge-link" onclick="sesGoToTicket('${escJs(tid)}')" title="Abrir ${esc(tid)} en Tracker">
       🎫 ${esc(tid)}
-      <button onclick="event.stopPropagation();sesToggleTicket('${esc(tid)}',false);sesMountLinkedBadges();sesRenderTicketLinks();" class="tk-badge-rm"><i class="ti ti-x"></i></button>
+      <button onclick="event.stopPropagation();sesToggleTicket('${escJs(tid)}',false);sesMountLinkedBadges();sesRenderTicketLinks();" class="tk-badge-rm"><i class="ti ti-x"></i></button>
     </span>`).join('');
 }
 
@@ -3840,6 +3959,56 @@ function sesCrisisToggle() {
   }
 }
 
+/* Enciende la interfaz de crisis y su cronómetro para una sesión ya marcada.
+   Se usa al iniciar y también al recuperar la crisis tras recargar la página. */
+function sesCrisisOn(sid) {
+  const s = sesData.sessions[sid];
+  if (!s) return;
+  sesCrisisActive = true;
+  sesCrisisSid = sid;
+  sesCrisisStart = s.crisisStart ? new Date(s.crisisStart) : new Date();
+  document.getElementById('ses-crisis-badge').style.display = 'inline-flex';
+  document.getElementById('ses-crisis-btn').innerHTML = '<i class="ti ti-player-stop"></i> Cerrar Crisis';
+  document.getElementById('ses-crisis-btn').style.background = '#ff6d00';
+  document.body.classList.add('crisis-mode');
+  document.getElementById('ses-crisis-elapsed').style.display = 'flex';
+  const tick = () => {
+    const t = Math.floor((Date.now() - sesCrisisStart) / 1000);
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    const timerEl = document.getElementById('ses-crisis-timer');
+    const elapsedEl = document.getElementById('ses-crisis-elapsed-val');
+    if (timerEl) timerEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(sec);
+    if (elapsedEl) elapsedEl.textContent = (h ? pad(h) + ':' : '') + pad(m) + ':' + pad(sec);
+  };
+  clearInterval(sesCrisisInterval);
+  tick();
+  sesCrisisInterval = setInterval(tick, 1000);
+}
+
+function sesCrisisOff() {
+  sesCrisisActive = false;
+  sesCrisisSid = null;
+  sesCrisisStart = null;
+  clearInterval(sesCrisisInterval);
+  sesCrisisInterval = null;
+  document.getElementById('ses-crisis-badge').style.display = 'none';
+  document.getElementById('ses-crisis-btn').innerHTML = '<i class="ti ti-alert-triangle"></i> Crisis Room';
+  document.getElementById('ses-crisis-btn').style.background = '#c62828';
+  document.body.classList.remove('crisis-mode');
+  document.getElementById('ses-crisis-elapsed').style.display = 'none';
+}
+
+/* Alinea la interfaz con lo guardado: al cargar la página o si otra pestaña cambió algo.
+   Solo reanuda sola una crisis de menos de 24 h; una más antigua se reanuda al abrir su sesión. */
+function sesCrisisSync() {
+  if (sesCrisisActive && !sesData.sessions[sesCrisisSid]?.crisis) sesCrisisOff();
+  if (sesCrisisActive) return;
+  const s = Object.values(sesData.sessions)
+    .filter(x => x.crisis && x.crisisStart && Date.now() - new Date(x.crisisStart) < 86400000)
+    .sort((a, b) => new Date(b.crisisStart) - new Date(a.crisisStart))[0];
+  if (s) sesCrisisOn(s.id);
+}
+
 function sesCrisisStart_() {
   if (!sesActiveSid || !sesData.sessions[sesActiveSid]) {
     // Auto-create an incident session
@@ -3847,11 +4016,9 @@ function sesCrisisStart_() {
     setTimeout(sesCrisisStart_, 100);
     return;
   }
-  sesCrisisActive = true;
-  sesCrisisStart = new Date();
   const s = sesData.sessions[sesActiveSid];
   s.crisis = true;
-  s.crisisStart = sesCrisisStart.toISOString();
+  s.crisisStart = new Date().toISOString();
 
   // Add auto entry
   sesData.sessions[sesActiveSid].entries.unshift({
@@ -3862,26 +4029,10 @@ function sesCrisisStart_() {
   });
   sesSave();
 
-  // UI changes
-  document.getElementById('ses-crisis-badge').style.display = 'inline-flex';
-  document.getElementById('ses-crisis-btn').innerHTML = '<i class="ti ti-player-stop"></i> Cerrar Crisis';
-  document.getElementById('ses-crisis-btn').style.background = '#ff6d00';
-  document.body.classList.add('crisis-mode');
+  sesCrisisOn(sesActiveSid);
   // Force "Crítico" as default entry type
   const sel = document.getElementById('ses-entry-type');
   if (sel) sel.value = 'critico';
-
-  // Start timer
-  sesCrisisInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - sesCrisisStart) / 1000);
-    const h = Math.floor(elapsed / 3600), m = Math.floor((elapsed % 3600) / 60), s = elapsed % 60;
-    const ts = pad(h) + ':' + pad(m) + ':' + pad(s);
-    const timerEl = document.getElementById('ses-crisis-timer');
-    const elapsedEl = document.getElementById('ses-crisis-elapsed-val');
-    if (timerEl) timerEl.textContent = ts;
-    if (elapsedEl) elapsedEl.textContent = pad(m) + ':' + pad(s);
-  }, 1000);
-  document.getElementById('ses-crisis-elapsed').style.display = 'flex';
 
   sesRenderTimeline();
   sesRenderList();
@@ -3889,8 +4040,8 @@ function sesCrisisStart_() {
 }
 
 function sesCrisisPreClose() {
-  if (!sesActiveSid || !sesData.sessions[sesActiveSid]) return;
-  const s = sesData.sessions[sesActiveSid];
+  if (!sesCrisisSid || !sesData.sessions[sesCrisisSid]) return;
+  const s = sesData.sessions[sesCrisisSid];
   const elapsed = sesCrisisStart ? Math.floor((Date.now() - sesCrisisStart) / 1000) : 0;
   const h = Math.floor(elapsed / 3600), m = Math.floor((elapsed % 3600) / 60), sec = elapsed % 60;
   const accs = s.entries.filter(e => e.type === 'accion').length;
@@ -3906,11 +4057,11 @@ function sesCrisisPreClose() {
 }
 
 function sesCrisisClose() {
-  if (!sesActiveSid || !sesData.sessions[sesActiveSid]) return;
+  if (!sesCrisisSid || !sesData.sessions[sesCrisisSid]) return;
   const resolution = document.getElementById('ses-crisis-resolution').value.trim();
 
   // Add close entry
-  sesData.sessions[sesActiveSid].entries.unshift({
+  sesData.sessions[sesCrisisSid].entries.unshift({
     id: Date.now(), date: nowDate(), time: nowTime(),
     type: 'critico', speaker: SUITE_NOMBRES[suiteUser] || suiteUser,
     text: '✅ CRISIS ROOM CERRADO' + (resolution ? ' — Resolución: ' + resolution : ''),
@@ -3920,17 +4071,8 @@ function sesCrisisClose() {
   // Generate auto handoff
   sesExportCrisisHandoff();
 
-  sesCrisisActive = false;
-  sesCrisisStart = null;
-  sesData.sessions[sesActiveSid].crisis = false;
-  clearInterval(sesCrisisInterval);
-  sesCrisisInterval = null;
-
-  document.getElementById('ses-crisis-badge').style.display = 'none';
-  document.getElementById('ses-crisis-btn').innerHTML = '<i class="ti ti-alert-triangle"></i> Crisis Room';
-  document.getElementById('ses-crisis-btn').style.background = '#c62828';
-  document.body.classList.remove('crisis-mode');
-  document.getElementById('ses-crisis-elapsed').style.display = 'none';
+  sesData.sessions[sesCrisisSid].crisis = false;
+  sesCrisisOff();
   document.getElementById('ses-crisis-close-modal').className = 'modal-overlay';
   document.getElementById('ses-crisis-resolution').value = '';
 
@@ -3940,8 +4082,8 @@ function sesCrisisClose() {
 }
 
 function sesExportCrisisHandoff() {
-  if (!sesActiveSid || !sesData.sessions[sesActiveSid]) return;
-  const s = sesData.sessions[sesActiveSid];
+  if (!sesCrisisSid || !sesData.sessions[sesCrisisSid]) return;
+  const s = sesData.sessions[sesCrisisSid];
   const elapsed = sesCrisisStart ? Math.floor((Date.now() - sesCrisisStart) / 1000) : 0;
   const h = Math.floor(elapsed / 3600), m = Math.floor((elapsed % 3600) / 60), sec = elapsed % 60;
   const entries = [...s.entries].sort((a, b) => new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time));
@@ -3987,33 +4129,16 @@ function sesMountPanel(sid) {
   sesMountQuickChips();
   sesSetNow();
   sesStartClock();
-  document.getElementById('ses-tl-ruler').style.display = 'block';
 
   // Re-apply crisis mode if session was in crisis
-  if (s.crisis && !sesCrisisActive) {
-    sesCrisisActive = true;
-    sesCrisisStart = s.crisisStart ? new Date(s.crisisStart) : new Date();
-    document.getElementById('ses-crisis-badge').style.display = 'inline-flex';
-    document.getElementById('ses-crisis-btn').innerHTML = '<i class="ti ti-player-stop"></i> Cerrar Crisis';
-    document.getElementById('ses-crisis-btn').style.background = '#ff6d00';
-    document.body.classList.add('crisis-mode');
-    sesCrisisInterval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - sesCrisisStart) / 1000);
-      const tsEl = document.getElementById('ses-crisis-timer');
-      const evEl = document.getElementById('ses-crisis-elapsed-val');
-      const ts = pad(Math.floor(elapsed/3600))+':'+pad(Math.floor((elapsed%3600)/60))+':'+pad(elapsed%60);
-      if (tsEl) tsEl.textContent = ts;
-      if (evEl) evEl.textContent = pad(Math.floor(elapsed/60)%60)+':'+pad(elapsed%60);
-    }, 1000);
-    document.getElementById('ses-crisis-elapsed').style.display = 'flex';
-  }
+  if (s.crisis && !sesCrisisActive) sesCrisisOn(sid);
 }
 
 function sesMountQuickChips() {
   const row = document.getElementById('ses-quick-chips');
   if (!row) return;
   row.innerHTML = SES_QUICK.map(q =>
-    `<button onclick="sesInsertQuick('${esc(q)}')" class="ses-tpl-btn">+ ${esc(q)}</button>`
+    `<button onclick="sesInsertQuick('${escJs(q)}')" class="ses-tpl-btn">+ ${esc(q)}</button>`
   ).join('');
 }
 
@@ -4455,8 +4580,9 @@ function sesGetAiContext() {
   const ticketCtx = (s.linkedTickets||[]).map(tid => {
     if (!data.tickets[tid]) return '';
     const tk = data.tickets[tid];
-    const lastE = tk.entries[0];
-    return `Ticket ${tid}: ${tk.entries.length} entradas, último estado: ${lastE?.status||'N/A'}, último comentario: ${lastE?.comment||'N/A'}`;
+    const visibles = getEntries(tid, false); // sin notas privadas
+    const lastE = visibles[visibles.length - 1];
+    return `Ticket ${tid}: ${visibles.length} entradas, último estado: ${lastE?.status||'N/A'}, último comentario: ${lastE?.comment||'N/A'}`;
   }).filter(Boolean).join('\n');
 
   const format = document.getElementById('ses-ai-format')?.value || 'ejecutivo';
@@ -4566,6 +4692,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ══ INIT ══ */
 sesLoad();
+sesCrisisSync();
+
+/* ══ VARIAS PESTAÑAS ══
+   Si otra pestaña guarda, esta toma los datos nuevos antes de volver a escribir. */
+function syncFromStorage() {
+  if (!suiteUser) return;
+  const editing = id => {
+    const box = document.getElementById(id);
+    return !!box && (box.contains(document.activeElement) || !!box.querySelector('.tl-attach-editor.open'));
+  };
+  if (!storeFailed.has(SK) && (localStorage.getItem(SK) || '') !== JSON.stringify(data)) {
+    load();
+    if (activeId && !data.tickets[activeId]) activeId = null;
+    renderSidebar();
+    if (!activeId) renderPanel();
+    else if (!editing('tk-timeline')) renderTimeline();
+    if (activeId && document.activeElement?.id !== 'tk-resolution')
+      document.getElementById('tk-resolution').value = data.tickets[activeId].resolution || '';
+    if (dashOpen) renderDashboard();
+  }
+  if (!storeFailed.has(SES_SK) && (localStorage.getItem(SES_SK) || '') !== JSON.stringify(sesData)) {
+    sesRenderList(); // también relee sesData
+    sesCrisisSync();
+    if (sesActiveSid && !sesData.sessions[sesActiveSid]) {
+      sesActiveSid = null;
+      document.getElementById('ses-panel').style.display = 'none';
+      document.getElementById('ses-empty').style.display = 'flex';
+    } else if (sesActiveSid && !editing('ses-timeline')) sesRenderTimeline();
+  }
+}
+window.addEventListener('storage', e => {
+  if (e.key === SK || e.key === SES_SK) syncFromStorage();
+  if (e.key === OT_SK) otRenderTable();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStorage(); });
 
 
 /* ══════════════════════════════════════════════
@@ -4651,7 +4812,7 @@ function gsExecuteSearch(q) {
       <div class="gs-section-title"><i class="ti ti-ticket"></i> Tickets (${results.tickets.length})<span class="gs-badge gs-badge-ticket">Tracker</span></div>`;
     results.tickets.slice(0, maxPerSection).forEach(({ id, tk }) => {
       const last = [...tk.entries].sort((a,b)=>b.id-a.id)[0];
-      html += `<div class="gs-result" onclick="gsGoTicket('${esc(id)}')">
+      html += `<div class="gs-result" onclick="gsGoTicket('${escJs(id)}')">
         <i class="ti ti-ticket" style="color:var(--chip-color);font-size:16px;flex-shrink:0;margin-top:1px;"></i>
         <div class="gs-result-main">
           <div class="gs-result-id">${gsHL(esc(id),ql)} <span style="font-size:10px;color:var(--text3);">${tk.entries.length} entradas</span></div>
@@ -4670,7 +4831,7 @@ function gsExecuteSearch(q) {
     html += `<div class="gs-section">
       <div class="gs-section-title"><i class="ti ti-message"></i> Entradas en tickets (${results.entries.length})<span class="gs-badge gs-badge-entry">Tracker</span></div>`;
     results.entries.slice(0, maxPerSection).forEach(({ id, e }) => {
-      html += `<div class="gs-result" onclick="gsGoTicket('${esc(id)}')">
+      html += `<div class="gs-result" onclick="gsGoTicket('${escJs(id)}')">
         <i class="ti ti-message" style="color:var(--text3);font-size:14px;flex-shrink:0;margin-top:2px;"></i>
         <div class="gs-result-main">
           <div class="gs-result-id">${esc(id)} · <span style="font-weight:normal;color:var(--text3);">${fmtDate(e.date)} ${e.time}</span></div>
@@ -4690,7 +4851,7 @@ function gsExecuteSearch(q) {
       <div class="gs-section-title"><i class="ti ti-notes"></i> Sesiones (${results.sessions.length})<span class="gs-badge gs-badge-session">Sesiones</span></div>`;
     results.sessions.slice(0, maxPerSection).forEach(({ s }) => {
       const pars = (s.participants||[]).map(p=>p.nombre).join(', ');
-      html += `<div class="gs-result" onclick="gsGoSession('${esc(s.id)}')">
+      html += `<div class="gs-result" onclick="gsGoSession('${escJs(s.id)}')">
         <i class="ti ti-notes" style="color:#f57f17;font-size:16px;flex-shrink:0;margin-top:1px;"></i>
         <div class="gs-result-main">
           <div class="gs-result-id">${gsHL(esc(s.title),ql)}</div>
@@ -4708,7 +4869,7 @@ function gsExecuteSearch(q) {
       <div class="gs-section-title"><i class="ti ti-pencil"></i> Notas en sesiones (${results.sesEntries.length})<span class="gs-badge gs-badge-session">Sesiones</span></div>`;
     results.sesEntries.slice(0, maxPerSection).forEach(({ s, e }) => {
       const tm = SES_TYPE[e.type] || SES_TYPE.nota;
-      html += `<div class="gs-result" onclick="gsGoSession('${esc(s.id)}')">
+      html += `<div class="gs-result" onclick="gsGoSession('${escJs(s.id)}')">
         <span style="font-size:14px;flex-shrink:0;">${tm.icon}</span>
         <div class="gs-result-main">
           <div class="gs-result-id">${esc(s.title)} · <span style="font-weight:normal;color:var(--text3);">${fmtDate(e.date)} ${e.time}</span></div>
@@ -4943,14 +5104,14 @@ document.getElementById('suite-login-pass').addEventListener('keydown',e=>{if(e.
 
 const OT_SK='ot_v3';
 const otLoad=()=>{try{return JSON.parse(localStorage.getItem(OT_SK))||[]}catch{return[]}};
-const otSave=r=>localStorage.setItem(OT_SK,JSON.stringify(r));
+const otSave=r=>storeSet(OT_SK,JSON.stringify(r));
 
 function _otShowSection(id,el){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('ot-sec-'+id).classList.add('active');
   el.classList.add('active');
-  if(id==='registros'){otPopulateCli();otRenderTable()}
+  if(id==='registros')otRenderTable()
   if(id==='dashboard')otRenderDash();
 }
 
@@ -5166,7 +5327,7 @@ function otSaveRecord(){
     horario:document.getElementById('f-hl-i').value+'-'+document.getElementById('f-hl-f').value,
     isOT
   };
-  const recs=otLoad();recs.unshift(r);otSave(recs);
+  const recs=otLoad();recs.unshift(r);if(!otSave(recs))return;
   otClearForm();otToast('Registro guardado ✓');
   const rb=document.getElementById('otnav-registros');if(rb)otNav('registros',rb);
 }
@@ -5175,7 +5336,7 @@ function otClearForm(){
   ['f-hora-contacto','f-inicio','f-fin','f-ticket','f-motivo','f-actividad','f-manual']
     .forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
   const _n=new Date();
-  const _today=_n.toISOString().split('T')[0];
+  const _today=dayKey(_n);
   const _nowT=String(_n.getHours()).padStart(2,'0')+':'+String(_n.getMinutes()).padStart(2,'0');
   document.getElementById('f-fecha').value=_today;
   document.getElementById('f-fecha-inicio').value=_today;
@@ -5196,8 +5357,8 @@ function otClearForm(){
 
 function otInPeriod(f,p){
   const d=new Date(f+'T12:00:00'),n=new Date();
-  if(p==='hoy')return f===n.toISOString().split('T')[0];
-  if(p==='semana'){const s=new Date(n);s.setDate(n.getDate()-n.getDay());return d>=s}
+  if(p==='hoy')return f===dayKey(n);
+  if(p==='semana'){const s=new Date(n);s.setDate(n.getDate()-n.getDay());s.setHours(0,0,0,0);return d>=s}
   if(p==='mes')return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
   return true;
 }
@@ -5206,12 +5367,6 @@ function otFmtD(m){return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'
 
 const SEV_C={'🔴 Crítico':'badge-red','🟠 Alto':'badge-yellow','🟡 Medio':'badge-blue','🟢 Bajo':'badge-green'};
 const EST_C={'✅ Resuelto':'badge-green','🔄 En Seguimiento':'badge-blue','⬆ Escalado':'badge-yellow','⏳ Pend. Cliente':'badge-orange'};
-
-function otPopulateCli(){
-  const s=document.getElementById('flt-cli'),cur=s.value;
-  const c=[...new Set(otLoad().map(r=>r.cliente))].sort();
-  s.innerHTML='<option value="">Todos los clientes</option>'+c.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('');
-}
 
 function otFilterRecs(){
   let r=otLoad();
@@ -5231,15 +5386,15 @@ function otRenderTable(){
   const tb=document.getElementById('rec-body');
   if(!r.length){tb.innerHTML='<tr><td colspan="10"><div class="empty"><div class="empty-icon">📭</div><p>Sin registros.</p></div></td></tr>';return}
   tb.innerHTML=r.map(x=>`<tr>
-    <td class="mono">${x.fecha}</td>
-    <td class="mono">${x.inicio||''}–${x.fin||''}${x.fechaFin&&x.fechaFin!==x.fechaInicio?'<br><span style="font-size:9px;color:var(--red)">+1 día ('+x.fechaFin+')</span>':''}</td>
-    <td><strong>${x.contacto}</strong>${x.cargo?`<br><span style="color:var(--muted);font-size:10px">${x.cargo}</span>`:''}</td>
-    <td class="mono" style="color:var(--blue)">${x.ticket||'—'}</td>
-    <td><span class="badge badge-gray">${x.categoria||'—'}</span></td>
-    <td>${x.severidad?`<span class="badge ${SEV_C[x.severidad]||'badge-gray'}">${x.severidad.replace(/[🔴🟠🟡🟢]/g,'').trim()}</span>`:'—'}</td>
+    <td class="mono">${esc(x.fecha)}</td>
+    <td class="mono">${esc(x.inicio)}–${esc(x.fin)}${x.fechaFin&&x.fechaFin!==x.fechaInicio?'<br><span style="font-size:9px;color:var(--red)">+1 día ('+esc(x.fechaFin)+')</span>':''}</td>
+    <td><strong>${esc(x.contacto)}</strong>${x.cargo?`<br><span style="color:var(--muted);font-size:10px">${esc(x.cargo)}</span>`:''}</td>
+    <td class="mono" style="color:var(--blue)">${esc(x.ticket||'—')}</td>
+    <td><span class="badge badge-gray">${esc(x.categoria||'—')}</span></td>
+    <td>${x.severidad?`<span class="badge ${SEV_C[x.severidad]||'badge-gray'}">${esc(x.severidad.replace(/[🔴🟠🟡🟢]/g,'').trim())}</span>`:'—'}</td>
     <td class="mono" style="color:var(--accent2)">${otFmtD(x.durMin)}</td>
     <td>${x.isOT?'<span class="badge badge-red">OT</span>':'<span class="badge badge-green">—</span>'}</td>
-    <td>${x.estado?`<span class="badge ${EST_C[x.estado]||'badge-gray'}">${x.estado.replace(/[✅🔄⬆⏳]/g,'').trim()}</span>`:'—'}</td>
+    <td>${x.estado?`<span class="badge ${EST_C[x.estado]||'badge-gray'}">${esc(x.estado.replace(/[✅🔄⬆⏳]/g,'').trim())}</span>`:'—'}</td>
     <td>
       <button class="btn btn-ghost btn-sm" onclick="otViewRec(${x.id})" title="Ver detalle">👁</button>
       <button class="btn btn-secondary btn-sm" onclick="otEditRec(${x.id})" title="Editar">✏</button>
@@ -5268,7 +5423,7 @@ function otViewRec(id){
     <table style="width:100%">${rows.map(([k,v])=>`
       <tr style="border-bottom:1px solid var(--border)">
         <td style="padding:8px 12px;color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;width:160px;white-space:nowrap">${k}</td>
-        <td style="padding:8px 12px;font-size:13px">${v}</td>
+        <td style="padding:8px 12px;font-size:13px">${esc(v)}</td>
       </tr>`).join('')}</table>`;
   document.getElementById('mod-det').classList.add('open');
 }
@@ -5359,6 +5514,7 @@ function otSaveEdit(){
     const dtI=new Date(fechaInicio+'T'+inicio+':00');
     const dtF=new Date(fechaFin+'T'+fin+':00');
     durMin=Math.round((dtF-dtI)/60000);
+    if(isNaN(durMin)){alert('Fechas u horas inválidas');return}
     if(durMin<0){alert('La hora/fecha de fin es anterior al inicio.');return}
     const tIm=otParseT(inicio),tFm=otParseT(fin);
     const hiM=otParseT(hlI),hfM=otParseT(hlF);
@@ -5380,13 +5536,11 @@ function otSaveEdit(){
     documentacion:otGetEditToggle('etg-doc'),
     motivo:document.getElementById('e-motivo').value.trim()||x.motivo,
     actividad:document.getElementById('e-actividad').value.trim()||x.actividad,
-    causaRaiz:document.getElementById('e-causa').value.trim(),
     estado:otGetEditToggle('etg-estado')||x.estado,
-    notas:document.getElementById('e-notas').value.trim(),
     inicio,fin,fechaInicio,fechaFin,durMin,isOT,
     horario:hlI+'-'+hlF,
   };
-  otSave(records);
+  if(!otSave(records))return;
   otCloseModal('mod-edit');
   otRenderTable();
   otToast('Registro actualizado ✓');
@@ -5419,9 +5573,9 @@ function otRenderDash(){
     const max=Math.max(...Object.values(data),1);
     document.getElementById(cid).innerHTML=Object.entries(data).sort((a,b)=>b[1]-a[1])
       .map(([k,v],i)=>`<div class="bar-row">
-        <div class="bar-label" title="${k}">${k.replace(/[🔴🟠🟡🟢✅🔄⬆⏳]/g,'').trim()}</div>
+        <div class="bar-label" title="${esc(k)}">${esc(k.replace(/[🔴🟠🟡🟢✅🔄⬆⏳]/g,'').trim())}</div>
         <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(1)}%;background:${CL[i%CL.length]}"></div></div>
-        <div class="bar-count">${v}</div></div>`).join('')||'<div style="color:var(--muted);font-size:12px;padding:8px">Sin datos</div>';
+        <div class="bar-count">${esc(v)}</div></div>`).join('')||'<div style="color:var(--muted);font-size:12px;padding:8px">Sin datos</div>';
   }
   const cnt=(arr,k)=>arr.reduce((a,x)=>{if(x[k])a[x[k]]=(a[x[k]]||0)+1;return a},{});
   barChart('ch-cat',cnt(r,'categoria'));
@@ -5432,10 +5586,10 @@ function otRenderDash(){
   document.getElementById('dash-pend').innerHTML=pend.length?`<div class="table-wrap"><table>
     <thead><tr><th>Fecha</th><th>Contacto</th><th>Ticket</th><th>Cat.</th><th>Estado</th></tr></thead>
     <tbody>${pend.map(x=>`<tr>
-      <td class="mono">${x.fecha}</td><td>${x.contacto}</td>
-      <td class="mono" style="color:var(--blue)">${x.ticket||'—'}</td>
-      <td><span class="badge badge-gray">${x.categoria||'—'}</span></td>
-      <td>${x.estado?`<span class="badge ${EST_C[x.estado]||'badge-gray'}">${x.estado.replace(/[✅🔄⬆⏳]/g,'').trim()}</span>`:'—'}</td>
+      <td class="mono">${esc(x.fecha)}</td><td>${esc(x.contacto)}</td>
+      <td class="mono" style="color:var(--blue)">${esc(x.ticket||'—')}</td>
+      <td><span class="badge badge-gray">${esc(x.categoria||'—')}</span></td>
+      <td>${x.estado?`<span class="badge ${EST_C[x.estado]||'badge-gray'}">${esc(x.estado.replace(/[✅🔄⬆⏳]/g,'').trim())}</span>`:'—'}</td>
     </tr>`).join('')}</tbody></table></div>`
   :'<div class="empty"><div class="empty-icon">✅</div><p>Sin pendientes.</p></div>';
 }
@@ -5472,10 +5626,10 @@ tr:nth-child(even){background:#fafafa}.ot{background:#fff0ee;font-weight:700}</s
   <div class="stat"><div class="v">${otFmtD(r.filter(x=>x.isOT).reduce((s,x)=>s+x.durMin,0))}</div><div class="l">OT</div></div>
 </div>
 <table><thead><tr><th>Fecha</th><th>Contacto</th><th>Ticket</th><th>Categoría</th><th>Motivo</th><th>Inicio</th><th>Fin</th><th>Duración</th><th>OT</th><th>Estado</th></tr></thead>
-<tbody>${r.map(x=>`<tr class="${x.isOT?'ot':''}"><td>${x.fecha}</td><td>${x.contacto}${x.cargo?` (${x.cargo})`:''}</td>
-<td>${x.ticket||'—'}</td><td>${x.categoria||'—'}</td><td>${x.motivo}</td>
-<td>${x.inicio}</td><td>${x.fin}</td><td>${otFmtD(x.durMin)}</td>
-<td>${x.isOT?'⚡ OT':''}</td><td>${(x.estado||'—').replace(/[✅🔄⬆⏳]/g,'').trim()}</td></tr>`).join('')}
+<tbody>${r.map(x=>`<tr class="${x.isOT?'ot':''}"><td>${esc(x.fecha)}</td><td>${esc(x.contacto)}${x.cargo?` (${esc(x.cargo)})`:''}</td>
+<td>${esc(x.ticket||'—')}</td><td>${esc(x.categoria||'—')}</td><td>${esc(x.motivo)}</td>
+<td>${esc(x.inicio)}</td><td>${esc(x.fin)}</td><td>${otFmtD(x.durMin)}</td>
+<td>${x.isOT?'⚡ OT':''}</td><td>${esc((x.estado||'—').replace(/[✅🔄⬆⏳]/g,'').trim())}</td></tr>`).join('')}
 </tbody></table></body></html>`;
   otDl('ot_reporte.html',h,'text/html');otCloseModal('mod-exp');
 }
@@ -5501,12 +5655,12 @@ td{padding:3px 5px;border-bottom:1px solid #ddd}tr:nth-child(even){background:#f
   <div class="stat"><div class="v">${otFmtD(r.filter(x=>x.isOT).reduce((s,x)=>s+x.durMin,0))}</div><div class="l">OT</div></div>
 </div>
 <table><thead><tr><th>Fecha</th><th>Contacto</th><th>Cargo</th><th>Ticket</th><th>Cat.</th><th>Sev.</th><th>Motivo</th><th>Inicio</th><th>Fin</th><th>Dur.</th><th>OT</th><th>Estado</th><th>Evitable</th></tr></thead>
-<tbody>${r.map(x=>`<tr class="${x.isOT?'ot':''}"><td>${x.fecha}</td><td>${x.contacto}</td><td>${x.cargo||'—'}</td>
-<td>${x.ticket||'—'}</td><td>${x.categoria||'—'}</td>
-<td>${(x.severidad||'—').replace(/[🔴🟠🟡🟢]/g,'').trim()}</td>
-<td style="max-width:90px">${x.motivo}</td><td>${x.inicio}</td><td>${x.fin}</td>
+<tbody>${r.map(x=>`<tr class="${x.isOT?'ot':''}"><td>${esc(x.fecha)}</td><td>${esc(x.contacto)}</td><td>${esc(x.cargo||'—')}</td>
+<td>${esc(x.ticket||'—')}</td><td>${esc(x.categoria||'—')}</td>
+<td>${esc((x.severidad||'—').replace(/[🔴🟠🟡🟢]/g,'').trim())}</td>
+<td style="max-width:90px">${esc(x.motivo)}</td><td>${esc(x.inicio)}</td><td>${esc(x.fin)}</td>
 <td>${otFmtD(x.durMin)}</td><td>${x.isOT?'OT':''}</td>
-<td>${(x.estado||'—').replace(/[✅🔄⬆⏳]/g,'').trim()}</td><td>${x.evitable||'—'}</td></tr>`).join('')}
+<td>${esc((x.estado||'—').replace(/[✅🔄⬆⏳]/g,'').trim())}</td><td>${esc(x.evitable||'—')}</td></tr>`).join('')}
 </tbody></table><script>window.onload=()=>{window.print()}<\/script></body></html>`);
   w.document.close();otCloseModal('mod-exp');
 }
@@ -5518,7 +5672,7 @@ function otDl(name,content,type){
 
 function otToast(msg){
   const t=document.createElement('div');
-  t.style.cssText='position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999';
+  t.style.cssText='position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid #2e7d32;color:#3a9d40;font-family:Arial,sans-serif;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999';
   t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);
 }
 
@@ -5539,13 +5693,13 @@ function otNav(id, el){
   const p = document.getElementById('ot-sec-' + id);
   if(p) p.classList.add('active');
   if(el){ el.style.color='#fff'; el.style.borderBottom='2px solid #7c83d6'; }
-  if(id === 'registros'){ otPopulateCli(); otRenderTable(); }
+  if(id === 'registros')otRenderTable()
   if(id === 'dashboard') otRenderDash();
 }
 
 function otInit(){
   const n = new Date();
-  const today = n.toISOString().split('T')[0];
+  const today = dayKey(n);
   const nowT = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
   const fd = document.getElementById('f-fecha');       if(fd && !fd.value) fd.value = today;
   const fi = document.getElementById('f-fecha-inicio'); if(fi && !fi.value) fi.value = today;
@@ -5560,7 +5714,29 @@ function otInit(){
 
 
 /* ══ OT CRONÓMETRO ══ */
-let otCronoInterval=null,otCronoStartTime=null,otCronoData={};
+const OT_CRONO_SK='ot_crono_v1'; // permite recuperar el cronómetro tras recargar
+let otCronoInterval=null,otCronoStartTime=null,otCronoEnd=null,otCronoData={};
+
+function otCronoRun(){
+  document.getElementById('ot-crono-start-btn').style.display='none';
+  document.getElementById('ot-crono-badge').style.display='flex';
+  const tick=()=>{
+    const e=Math.floor((Date.now()-otCronoStartTime)/1000);
+    document.getElementById('ot-crono-display').textContent=
+      pad(Math.floor(e/3600))+':'+pad(Math.floor((e%3600)/60))+':'+pad(e%60);
+  };
+  clearInterval(otCronoInterval);
+  tick();
+  otCronoInterval=setInterval(tick,1000);
+}
+function otCronoRestore(){
+  try{
+    const c=JSON.parse(localStorage.getItem(OT_CRONO_SK));
+    if(!c||!c.start)return;
+    otCronoStartTime=new Date(c.start);otCronoData=c.data||{};
+    otCronoRun();
+  }catch(e){}
+}
 
 function otCronoOpen(){
   document.querySelectorAll('#crono-tg-canal .toggle-btn,#crono-tg-cat .toggle-btn').forEach(b=>
@@ -5591,20 +5767,13 @@ function otCronoConfirmStart(){
   otCronoData={canal,contacto,cargo,categoria:categ};
   otCronoStartTime=new Date();
   otCloseModal('mod-crono-start');
-  document.getElementById('ot-crono-start-btn').style.display='none';
-  document.getElementById('ot-crono-badge').style.display='flex';
-  otCronoInterval=setInterval(()=>{
-    const e=Math.floor((Date.now()-otCronoStartTime)/1000);
-    document.getElementById('ot-crono-display').textContent=
-      String(Math.floor(e/3600)).padStart(2,'0')+':'+
-      String(Math.floor((e%3600)/60)).padStart(2,'0')+':'+
-      String(e%60).padStart(2,'0');
-  },1000);
+  storeSet(OT_CRONO_SK,JSON.stringify({start:otCronoStartTime.toISOString(),data:otCronoData}));
+  otCronoRun();
 }
 function otCronoStop(){
-  if(!otCronoInterval)return;
-  clearInterval(otCronoInterval);otCronoInterval=null;
-  const end=new Date(),start=otCronoStartTime;
+  if(!otCronoStartTime)return;
+  otCronoEnd=new Date(); // el registro termina aquí, no al terminar de llenar el formulario
+  const end=otCronoEnd,start=otCronoStartTime;
   const fmt=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const dur=Math.round((end-start)/60000);
   document.getElementById('crono-stop-summary').textContent=
@@ -5618,15 +5787,7 @@ function otCronoStop(){
   document.getElementById('mod-crono-stop').classList.add('open');
 }
 function otCronoCancelStop(){
-  if(!otCronoInterval&&otCronoStartTime){
-    otCronoInterval=setInterval(()=>{
-      const e=Math.floor((Date.now()-otCronoStartTime)/1000);
-      document.getElementById('ot-crono-display').textContent=
-        String(Math.floor(e/3600)).padStart(2,'0')+':'+
-        String(Math.floor((e%3600)/60)).padStart(2,'0')+':'+
-        String(e%60).padStart(2,'0');
-    },1000);
-  }
+  otCronoEnd=null;
   otCloseModal('mod-crono-stop');
 }
 function otCronoSave(){
@@ -5638,9 +5799,9 @@ function otCronoSave(){
   if(!actividad){document.getElementById('crono-actividad').style.borderColor='#c62828';setTimeout(()=>document.getElementById('crono-actividad').style.borderColor='',2000);err=true;}
   if(!estado){const g=document.getElementById('crono-tg-estado');g.style.outline='2px solid #c62828';setTimeout(()=>g.style.outline='',2000);err=true;}
   if(err)return;
-  const end=new Date(),start=otCronoStartTime;
-  const today=start.toISOString().split('T')[0];
-  const endDay=end.toISOString().split('T')[0];
+  const end=otCronoEnd||new Date(),start=otCronoStartTime;
+  const today=dayKey(start);
+  const endDay=dayKey(end);
   const fmt=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const dur=Math.round((end-start)/60000);
   const hlI=otParseT(document.getElementById('f-hl-i')?document.getElementById('f-hl-i').value:'08:00')||480;
@@ -5661,8 +5822,10 @@ function otCronoSave(){
     fechaInicio:today,fechaFin:endDay,durMin:dur,
     horario:'08:00-17:00',isOT
   };
-  const recs=otLoad();recs.unshift(r);otSave(recs);
-  otCronoStartTime=null;
+  const recs=otLoad();recs.unshift(r);if(!otSave(recs))return;
+  otCronoStartTime=null;otCronoEnd=null;
+  clearInterval(otCronoInterval);otCronoInterval=null;
+  localStorage.removeItem(OT_CRONO_SK);
   document.getElementById('ot-crono-badge').style.display='none';
   document.getElementById('ot-crono-start-btn').style.display='flex';
   document.getElementById('ot-crono-display').textContent='00:00:00';
@@ -5670,6 +5833,8 @@ function otCronoSave(){
   otToast('Registro OT guardado ✓');
   const rb=document.getElementById('otnav-registros');if(rb)otNav('registros',rb);
 }
+
+otCronoRestore();
 
 </script>
 </body>
