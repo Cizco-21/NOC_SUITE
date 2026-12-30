@@ -164,6 +164,7 @@ html,body{height:100%;background:var(--bg);}
 .arch-clean:hover{border-color:#c62828;color:#c62828;}
 .gen-origen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text);}
 .gen-origen[hidden]{display:none;}
+.gen-origen-x{margin-left:auto;}
 .sb-empty{font-size:11px;color:var(--text3);text-align:center;padding:14px 10px;}
 /* MAIN */
 .main{flex:1;padding:14px 18px;background:var(--bg2);display:flex;flex-direction:column;gap:10px;overflow-y:auto;}
@@ -3137,8 +3138,12 @@ function pasarAlGenerador(){
     if(ops.length===1){set(c,ops[0]);hallado.push(ops[0]);}
   });
   const o=document.getElementById('g-origen');o.hidden=false;
-  o.innerHTML=`<span>Datos de <b>${esc(id)}</b>: solución y hora${hallado.length?', y se detectó <b>'+esc(hallado.join(', '))+'</b>':''}. Revísalos y completa el resto.</span><button class="gen-btn gen-btn-gray" onclick="volverAlTicket('${escJs(id)}')">Volver al ticket</button>`;
+  o.innerHTML=`<span>Datos de <b>${esc(id)}</b>: solución y hora${hallado.length?', y se detectó <b>'+esc(hallado.join(', '))+'</b>':''}. Revísalos y completa el resto.</span><button class="gen-btn gen-btn-gray" onclick="volverAlTicket('${escJs(id)}')">Volver al ticket</button><button class="gen-btn gen-btn-gray gen-origen-x" onclick="genCerrarOrigen()" title="Cerrar este aviso" aria-label="Cerrar este aviso"><i class="ti ti-x"></i></button>`;
+  genOrigenUsado=false;
 }
+/* El aviso del ticket se quita con la X, o solo: al salir del Generador con el cierre ya escrito o al escribir otro */
+let genOrigenUsado=false;
+function genCerrarOrigen(){document.getElementById('g-origen').hidden=true;genOrigenUsado=false;}
 function volverAlTicket(id){switchTab('tracker');if(data.tickets[id]){activeId=id;renderSidebar();renderPanel();}}
 function deleteTicket(){
   if(!activeId)return;if(!confirm('¿Eliminar ticket '+activeId+'?'))return;
@@ -4407,6 +4412,7 @@ function closeFocusMode(){
 ══════════════════════════════════════════════ */
 let activeTab='tracker';
 function switchTab(tab){
+  if(genOrigenUsado&&tab!=='generador')genCerrarOrigen();
   activeTab=tab;
   ['tracker','generador','sesiones','ot','reloj'].forEach(t=>{
     document.getElementById('panel-tab-'+t)?.classList.toggle('active',t===tab);
@@ -4480,6 +4486,8 @@ function genGenerar(){
   const texto=[document.getElementById('g-quien').value,document.getElementById('g-area').value,document.getElementById('g-producto').value,document.getElementById('g-transporte').value,document.getElementById('g-reporte').value,document.getElementById('g-depto').value,document.getElementById('g-medio').value,document.getElementById('g-causa').value,document.getElementById('g-solucion').value,fecha].join(' | ');
   document.getElementById('g-resultado').value=texto;
   genGuardarHistorial(texto);genUltimo={user:genCurrentUser,texto};
+  if(genOrigenUsado)genCerrarOrigen();
+  else genOrigenUsado=!document.getElementById('g-origen').hidden;
 }
 /* Lo que se corrige a mano en el cierre generado se guarda en su mismo registro del historial */
 let genUltimo=null;
@@ -6130,7 +6138,7 @@ function suiteLogin(){
   }
 }
 function suiteLogout(){
-  localStorage.removeItem('suite_session');suiteUser=null;
+  localStorage.removeItem('suite_session');suiteUser=null;genCerrarOrigen();
   document.getElementById('suite-login').style.display='flex';
   document.getElementById('suite-login-user').value='';
 }
