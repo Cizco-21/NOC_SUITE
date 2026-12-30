@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOC Suite V7.7</title>
+<title>NOC Suite V7.8</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
@@ -679,7 +679,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <i class="ti ti-arrow-right"></i> Ingresar
     </button>
     <div id="suite-login-err" style="font-size:12px;color:#c62828;display:none;">❌ Usuario no encontrado</div>
-    <div style="font-size:10px;color:#bdbdbd;margin-top:4px;">GMELENDEZ — NOC Suite V7.7</div>
+    <div style="font-size:10px;color:#bdbdbd;margin-top:4px;">GMELENDEZ — NOC Suite V7.8</div>
   </div>
 </div>
 <!-- APP TAB BAR -->
@@ -2348,20 +2348,36 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
 ══════════════════════════════════════════════ */
 const SK='noc_v7';
 const DEF_STATUS=[
-  {label:'Investigando',bg:'#fff3e0',color:'#e65100',sel_bg:'#ff6d00'},
-  {label:'En progreso',bg:'#e8f5e9',color:'#2e7d32',sel_bg:'#2e7d32'},
+  {label:'En curso',bg:'#e8f5e9',color:'#2e7d32',sel_bg:'#2e7d32'},
+  {label:'En espera',bg:'#e3f2fd',color:'#1565c0',sel_bg:'#1565c0'},
+  {label:'Validación interna',bg:'#fff3e0',color:'#e65100',sel_bg:'#ff6d00'},
   {label:'Escalado',bg:'#fce4ec',color:'#c62828',sel_bg:'#c62828'},
-  {label:'Esperando respuesta',bg:'#e3f2fd',color:'#1565c0',sel_bg:'#1565c0'},
   {label:'Resuelto',bg:'#ede7f6',color:'#4527a0',sel_bg:'#4527a0'}
 ];
+/* Estados por defecto hasta la V7.7: ya no se ofrecen, pero las notas guardadas los conservan con su color */
+const OLD_STATUS=[
+  {label:'Investigando',bg:'#fff3e0',color:'#e65100',sel_bg:'#ff6d00'},
+  {label:'En progreso',bg:'#e8f5e9',color:'#2e7d32',sel_bg:'#2e7d32'},
+  {label:'Esperando respuesta',bg:'#e3f2fd',color:'#1565c0',sel_bg:'#1565c0'}
+];
+function statusMap(){const m={};[...OLD_STATUS,...data.statuses].forEach(s=>m[s.label]=s);return m;}
+/* Pasa una lista guardada con la V7.7 o anterior a los estados nuevos, una sola vez. Conserva los que agregó el usuario. */
+function migrateStatuses(d){
+  if(d.status_v===2)return false;
+  if(d.statuses&&d.statuses.length){
+    const def=[...OLD_STATUS,...DEF_STATUS].map(s=>s.label);
+    d.statuses=[...DEF_STATUS.map(s=>({...s})),...d.statuses.filter(s=>!def.includes(s.label))];
+  }
+  d.status_v=2;
+  return true;
+}
 const DEF_TPLS=['Se inicia análisis del ticket','Se escala a Nivel 2','Se escala a Nivel 3','Se contacta al cliente','Sin respuesta del cliente','Se contacta al proveedor','Sin respuesta del proveedor','Se aplica solución temporal','Se confirma resolución con el cliente','Ticket documentado y cerrado'];
 const DEF_AC=['Se verifica el servicio afectado','Se identifica la causa raíz','Se abre bridge de emergencia','Se notifica al equipo de infraestructura','Se realiza rollback de los cambios','Se confirma restablecimiento del servicio','Se cierra el ticket en ServiceNow','Se actualiza el CMDB','Se coordina con el proveedor de telecomunicaciones','Se revisa el monitoreo sin alertas activas'];
-const SMART_MAP={'Escalado':['Se escala a Nivel 2','Se escala a Nivel 3','Se abre bridge de emergencia'],'Esperando respuesta':['Sin respuesta del cliente','Sin respuesta del proveedor','Se contacta al cliente'],'Resuelto':['Se confirma resolución con el cliente','Ticket documentado y cerrado'],'En progreso':['Se aplica solución temporal','Se verifica el servicio afectado'],'Investigando':['Se inicia análisis del ticket','Se identifica la causa raíz']};
-const STATUS_LEFT={'Investigando':'#ff6d00','En progreso':'#2e7d32','Escalado':'#c62828','Esperando respuesta':'#1565c0','Resuelto':'#4527a0'};
+const SMART_MAP={'En curso':['Se inicia análisis del ticket','Se identifica la causa raíz','Se aplica solución temporal'],'En espera':['Sin respuesta del cliente','Sin respuesta del proveedor','Se contacta al cliente'],'Validación interna':['Se aplica solución temporal','Se verifica el servicio afectado'],'Escalado':['Se escala a Nivel 2','Se escala a Nivel 3','Se abre bridge de emergencia'],'Resuelto':['Se confirma resolución con el cliente','Ticket documentado y cerrado']};
 
-let data={tickets:{},folders:{},custom_folders:{},statuses:[...DEF_STATUS],templates:[...DEF_TPLS],ac_phrases:[...DEF_AC],turno:null};
+let data={tickets:{},folders:{},custom_folders:{},statuses:[...DEF_STATUS],status_v:2,templates:[...DEF_TPLS],ac_phrases:[...DEF_AC],turno:null};
 let activeId=null,dragId=null,selectedIds=new Set(),multiMode=false;
-let timeLocked=false,currentStatus='Investigando',clockInterval=null;
+let timeLocked=false,currentStatus='En curso',clockInterval=null;
 let settingsOpen=false,turnoModalOpen=false,helpOpen=false,aiOpen=false,dashOpen=false;
 let chipDragIdx=null,acIdx=-1,exportModalOpen=false;
 let importedRows=[],importHeaders=[];
@@ -2371,7 +2387,7 @@ let dashFilterStatus=null;
    PERSISTENCE
 ══════════════════════════════════════════════ */
 function load(){
-  try{const raw=localStorage.getItem(SK);if(raw){const d=JSON.parse(raw);data={...data,...d};if(!d.statuses||!d.statuses.length)data.statuses=[...DEF_STATUS];if(!d.templates)data.templates=[...DEF_TPLS];if(!d.custom_folders)data.custom_folders={};if(!d.ac_phrases)data.ac_phrases=[...DEF_AC];}}catch(e){}
+  try{const raw=localStorage.getItem(SK);if(raw){const d=JSON.parse(raw);const migrated=migrateStatuses(d);data={...data,...d};if(!d.statuses||!d.statuses.length)data.statuses=[...DEF_STATUS];if(!d.templates)data.templates=[...DEF_TPLS];if(!d.custom_folders)data.custom_folders={};if(!d.ac_phrases)data.ac_phrases=[...DEF_AC];if(migrated)storeSet(SK,JSON.stringify(data));}}catch(e){}
 }
 /* Guarda y avisa si el navegador no pudo (p. ej. almacenamiento lleno) */
 const storeFailed=new Set(); // claves con cambios que aún no se pudieron guardar
@@ -2730,7 +2746,7 @@ function buildCopyText(id,withPrivate=false){
 function buildHTML(id,withPrivate=false){
   const tk=data.tickets[id];if(!tk)return'';
   const entries=getEntries(id,withPrivate);
-  const stMap={};data.statuses.forEach(s=>stMap[s.label]=s);
+  const stMap=statusMap();
   const rows=entries.map(e=>{const st=stMap[e.status]||{};const pill=e.status?`<span style="background:${st.bg||'#eee'};color:${st.color||'#333'};padding:1px 7px;border-radius:8px;font-size:11px;font-weight:bold;">${esc(e.status)}</span>`:'';const priv=e.private?'<span style="background:#f3e5f5;color:#6a1b9a;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:8px;margin-left:4px;">PRIVADO</span>':'';return`<tr style="${e.private?'background:#fdf2ff;':''}"><td style="padding:6px 10px;white-space:nowrap;color:#555;font-size:12px;vertical-align:top;">${fmtDate(e.date)}<br>${e.time}</td><td style="padding:6px 10px;vertical-align:top;">${pill}${priv}</td><td style="padding:6px 10px;font-size:13px;">${esc(e.comment).replace(/\n/g,'<br>')}</td></tr>`;}).join('');
   const resBlock=tk.resolution?`<div style="margin-top:18px;background:#f9fbe7;border-left:4px solid #a5d6a7;padding:10px 14px;border-radius:0 4px 4px 0;"><strong style="color:#2e7d32;">RESOLUCIÓN / CAUSA RAÍZ</strong><p style="margin-top:5px;font-size:13px;">${esc(tk.resolution).replace(/\n/g,'<br>')}</p></div>`:'';
   return`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Bitácora ${esc(id)}</title><style>body{font-family:Arial,sans-serif;font-size:13px;color:#222;padding:24px;max-width:860px;margin:0 auto;}h1{color:#1a1a2e;font-size:17px;margin-bottom:3px;}.meta{font-size:11px;color:#777;margin-bottom:16px;}table{width:100%;border-collapse:collapse;}th{background:#1a1a2e;color:#fff;padding:6px 10px;text-align:left;font-size:11px;}tr:nth-child(even){background:#f5f6fa;}@media print{body{padding:8px;}}</style></head><body><h1>📋 Bitácora — ${esc(id)}</h1><div class="meta">Exportado: ${new Date().toLocaleString('es-SV')} | Entradas: ${entries.length}</div><table><thead><tr><th>Fecha/Hora</th><th>Estado</th><th>Comentario</th></tr></thead><tbody>${rows}</tbody></table>${resBlock}</body></html>`;
@@ -2744,7 +2760,7 @@ function buildCombinedHTML(ids,withPrivate=false){
 function buildMarkdown(id, withPrivate=false){
   const tk = data.tickets[id]; if(!tk) return '';
   const entries = getEntries(id, withPrivate);
-  const stMap = {}; data.statuses.forEach(s => stMap[s.label]=s);
+  const stMap = statusMap();
   const lines = [
     `# 📋 Bitácora — ${id}`,
     `> Exportado: ${new Date().toLocaleString('es-SV')}  `,
@@ -2923,7 +2939,7 @@ function clearDashFilter(){
   renderDashboard();
 }
 function renderDashboard(){
-  const stMap={};data.statuses.forEach(s=>stMap[s.label]=s);
+  const stMap=statusMap();
 
   /* FIX-8: Populate session filter with sessions that have linked tickets */
   const sf=document.getElementById('dash-session-filter');
@@ -2963,7 +2979,7 @@ function renderDashboard(){
   `;
   // Filter chips
   const filterRow=document.getElementById('dash-filter-chips');
-  filterRow.innerHTML=data.statuses.map(s=>{
+  filterRow.innerHTML=[...data.statuses,...OLD_STATUS.filter(o=>statusCounts[o.label]&&!data.statuses.some(s=>s.label===o.label))].map(s=>{
     const isSel=dashFilterStatus===s.label;
     return`<button style="padding:3px 10px;border-radius:10px;border:1px solid ${s.sel_bg};font-size:11px;font-weight:bold;cursor:pointer;background:${isSel?s.sel_bg:s.bg};color:${isSel?'#fff':s.color};" onclick="dashFilterStatus='${esc(s.label)}';renderDashboard();">${esc(s.label)}</button>`;
   }).join('');
@@ -3315,7 +3331,7 @@ function doBackup(){
   const {key:_k, porProveedor:_p, ...aiCfgSafe} = aiCfg;
 
   const payload={
-    _version:'7.7',
+    _version:'7.8',
     _exported:new Date().toISOString(),
     _app:'NOC Suite',
     _user: suiteUser||'unknown',
@@ -3376,6 +3392,7 @@ Se reemplazarán los datos actuales.`
       if(isNewFormat){
         // Restore tracker
         const{_version,_exported,_app,_user,tracker,sessions,generador,aiConfig,...rest}=parsed;
+        migrateStatuses(tracker); // un respaldo anterior trae los estados viejos
         Object.assign(data, tracker);
         save();
         // Restore sessions
@@ -3395,6 +3412,7 @@ Se reemplazarán los datos actuales.`
       } else {
         // Legacy format: only tracker data
         const{_version,_exported,_app,...restored}=parsed;
+        migrateStatuses(restored);
         Object.assign(data,restored);
         save();
         showBackupStatus('✅ Backup legacy restaurado. '+ticketCount+' tickets cargados. (Sin sesiones en backup antiguo)');
@@ -3424,7 +3442,7 @@ function showBackupStatus(msg){
 function clearAllData(){
   if(!confirm('⚠️ ¿Borrar TODOS los datos de la Suite?\nEsto incluye tickets, sesiones, horas extra (OT) e historial del generador.\nEsta acción no se puede deshacer.\n\nSe recomienda hacer un backup primero.'))return;
   // Clear tracker
-  data={tickets:{},folders:{},custom_folders:{},statuses:[...DEF_STATUS],templates:[...DEF_TPLS],ac_phrases:[...DEF_AC],turno:null};
+  data={tickets:{},folders:{},custom_folders:{},statuses:[...DEF_STATUS],status_v:2,templates:[...DEF_TPLS],ac_phrases:[...DEF_AC],turno:null};
   activeId=null;save();renderSidebar();renderPanel();
   // Clear horas extra
   localStorage.removeItem(OT_SK);otRenderTable();
@@ -3639,10 +3657,10 @@ function renderTimeline(){
   document.getElementById('hist-count').textContent=entries.length?'('+entries.length+' '+(entries.length===1?'registro':'registros')+')':'';
   const el=document.getElementById('tk-timeline');
   if(!entries.length){el.innerHTML='<div class="empty-state">'+(q?'Sin resultados para "'+esc(q)+'"':'Sin comentarios aún.')+'</div>';return;}
-  const stMap={};data.statuses.forEach(s=>stMap[s.label]=s);
+  const stMap=statusMap();
   el.innerHTML=entries.map((e,i)=>{
     const st=stMap[e.status]||{};
-    const leftColor=e.private?'#8e24aa':(st.sel_bg||STATUS_LEFT[e.status]||'#9fa8da');
+    const leftColor=e.private?'#8e24aa':(st.sel_bg||'#9fa8da');
     const pillStyle=st.bg?`background:${st.bg};color:${st.color};border:1px solid ${st.color+'44'};`:'';
     const commentHTML=q?highlightMatch(esc(e.comment),q):esc(e.comment);
     const privBadge=e.private?'<span class="private-badge" style="margin-left:4px;"><i class="ti ti-eye-off" style="font-size:10px;"></i> Privado</span>':'';
@@ -3779,14 +3797,13 @@ function openFocusMode(){
   document.getElementById('focus-tid').textContent=activeId;
   const tk=data.tickets[activeId];
   const entries=[...tk.entries].filter(e=>!e.private).sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
-  const stMap={};data.statuses.forEach(s=>stMap[s.label]=s);
-  const STATUS_LEFT_LOCAL={Investigando:'#ff6d00','En progreso':'#2e7d32',Escalado:'#c62828','Esperando respuesta':'#1565c0',Resuelto:'#4527a0'};
+  const stMap=statusMap();
   let html='';
   if(!entries.length){html='<div style="text-align:center;color:var(--text3);padding:40px;">Sin comentarios para este ticket.</div>';}
   else{
     html=entries.map((e,i)=>{
       const st=stMap[e.status]||{};
-      const leftColor=st.sel_bg||STATUS_LEFT_LOCAL[e.status]||'#9fa8da';
+      const leftColor=st.sel_bg||'#9fa8da';
       const pillStyle=st.bg?`background:${st.bg};color:${st.color};border:1px solid ${st.color+'44'};`:'';
       return`<div class="focus-entry">
         <div class="focus-dot"></div>
@@ -4148,7 +4165,7 @@ function sesAddEntry() {
           id: Date.now() + Math.random(),
           date, time,
           comment: `[Sesión: ${sesData.sessions[sesActiveSid].title}] ${text}`,
-          status: type === 'accion' ? 'En progreso' : (type === 'critico' ? 'Escalado' : 'Investigando'),
+          status: type === 'critico' ? 'Escalado' : 'En curso',
           private: false,
           crossRef: { sessionId: sesActiveSid, sessionTitle: sesData.sessions[sesActiveSid].title }
         };
