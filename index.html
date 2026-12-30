@@ -464,8 +464,6 @@ html,body{height:100%;background:var(--bg);}
 
 /* ══ OT TRACKER ══ */
 
-400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-.ot-app{--bg:#0d1117;--surface:#161b22;--border:#21262d;--border2:#30363d;--text:#e6edf3;--muted:#7d8590;--accent:#f78166;--accent2:#ff9500;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;--red:#f85149;--yellow:#d29922;--mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;--header-h:56px}
 
 
 
@@ -651,14 +649,583 @@ tbody td{padding:10px 12px;vertical-align:middle}
 #reloj-alarma[hidden]{display:none;}
 #reloj-pip{position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:0;pointer-events:none;}
 </style>
+<style id="tema-noc">
+/* ══════════════════════════════════════════════
+   TEMA «BITÁCORA DE TURNO»
+   Capa visual única de la suite. Va después de los estilos base y no depende del JavaScript.
+   Idea: el lenguaje de la pestaña Reloj (Barlow, tinta sobre gris claro) en toda la suite.
+   El color se reserva para las luces de estado: un cuadrito que siempre significa algo.
+══════════════════════════════════════════════ */
+@font-face{font-family:"NOC Iconos";src:url(data:font/woff2;base64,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) format("woff2");}
+:root{
+  --ink:#18212B;--on-ink:#fff;--line:#D3DAE1;--soft:#E4E9EE;--signal:#C81E27;--ok:#1F7A4D;--warn:#A84B08;--mast:#18212B;
+  --bg:#EDF0F3;--bg2:#EDF0F3;--card:#fff;--card2:#F6F8FA;--border:#D3DAE1;--border2:#D3DAE1;--border3:#E4E9EE;
+  --text:#18212B;--text2:#465361;--text3:#566370;--topbar:#fff;--tabs:#fff;
+  --input-bg:#fff;--input-border:#C3CCD5;--input-focus:#18212B;
+  --sb-item:transparent;--sb-hover:#F1F4F6;--sb-hover-border:transparent;--sb-active:#E4E9EE;--sb-active-color:#18212B;
+  --tl-line:#D3DAE1;--tl-dot:#8996A3;--attach-bg:#F6F8FA;--attach-border:#E4E9EE;--hist-match:#FBE7A1;--day-head:transparent;
+  --kbd-bg:#F6F8FA;--kbd-border:#C3CCD5;--modal-overlay:rgba(16,21,27,.5);--panel-card:#fff;--focus-bg:#EDF0F3;
+  --gen-bg:#EDF0F3;--gen-card:#fff;--gen-border:#D3DAE1;--gen-registro-border:#E4E9EE;
+  --chip-bg:#E4E9EE;--chip-color:#18212B;--chip-border:#D3DAE1;--private-bg:#F6F8FA;--res-bg:#fff;--footer-bg:#fff;--footer-border:#D3DAE1;
+  --surface:#fff;--muted:#566370;--accent:#C81E27;--accent2:#18212B;--green:#1F7A4D;--blue:#18212B;--purple:#18212B;--red:#C81E27;--yellow:#B45309;
+  --sans:"NOC Iconos","Barlow","Segoe UI",system-ui,sans-serif;--mono:"NOC Iconos","Barlow","Segoe UI",system-ui,sans-serif;
+  --fig:"NOC Iconos","Barlow Condensed","Arial Narrow",sans-serif;--texto:"Barlow","Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);color-scheme:light;
+}
+.dark{
+  --ink:#E8EDF2;--on-ink:#10151B;--line:#2D3742;--soft:#242D37;--signal:#FF5A60;--ok:#4CC38A;--warn:#F0A24B;--mast:#0B0F14;
+  --bg:#10151B;--bg2:#10151B;--card:#181F28;--card2:#1D252F;--border:#2D3742;--border2:#2D3742;--border3:#242D37;
+  --text:#E8EDF2;--text2:#B4BFCA;--text3:#93A1B0;--topbar:#181F28;--tabs:#181F28;
+  --input-bg:#10151B;--input-border:#3A4653;--input-focus:#E8EDF2;
+  --sb-hover:#1F2832;--sb-active:#2A3440;--sb-active-color:#E8EDF2;
+  --tl-line:#2D3742;--tl-dot:#6D7B8A;--attach-bg:#10151B;--attach-border:#2D3742;--hist-match:#5A4A12;
+  --kbd-bg:#242D37;--kbd-border:#3A4653;--modal-overlay:rgba(0,0,0,.65);--panel-card:#181F28;--focus-bg:#10151B;
+  --gen-bg:#10151B;--gen-card:#181F28;--gen-border:#2D3742;--gen-registro-border:#242D37;
+  --chip-bg:#242D37;--chip-color:#E8EDF2;--chip-border:#3A4653;--private-bg:#141A21;--res-bg:#10151B;--footer-bg:#181F28;--footer-border:#2D3742;
+  --surface:#181F28;--muted:#93A1B0;--accent:#FF5A60;--accent2:#E8EDF2;--green:#4CC38A;--blue:#E8EDF2;--purple:#E8EDF2;--red:#FF5A60;--yellow:#F0A24B;
+  color-scheme:dark;
+}
+
+/* ── Tipografía ── */
+body,.app,.focus-overlay,.gen-wrap,button,input,select,textarea,.tb-btn,.btn,.gen-btn,.ai-action-btn,.s-chip,.tpl-chip,.ses-tpl-btn,.dt-lock,.section-toggle,.stale-bar,.arch-clean,.tl-dt-edit,.toggle-btn,.nav-tab,#reloj-alarma,#store-warn,[style*="font-family:Arial"],[style*="font-family: Arial"]{font-family:var(--sans)!important;}
+.app{font-size:13px;line-height:18px;}
+b,strong,[style*="font-weight:bold"],[style*="font-weight:700"]{font-weight:600!important;}
+[style*="font-size:9px"]:not(.ti),[style*="font-size:10px"]:not(.ti),[style*="font-size:11px"]:not(.ti){font-size:12px!important;}
+/* Lo que escribe la persona conserva sus caracteres tal cual */
+.tl-comment,.ses-entry-text,.focus-comment,.dash-last-comment,.gs-result-text,.gen-registro,.tl-attach-body,.attach-textarea,textarea,#ses-title-edit{font-family:var(--texto)!important;}
+textarea,input,select{font-size:13px;}
+.ti{font-size:14px;line-height:1;}
+.ti[style*="font-size:1"]{font-size:13px!important;}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+::selection{background:var(--ink);color:var(--on-ink);}
+::placeholder{color:var(--text3);opacity:1;}
+
+/* ── Campos ── */
+input:not([type=checkbox]):not([type=radio]):not(.tl-dt-edit):not(.gs-input):not([type=file]),select{height:28px;padding:0 8px!important;border:1px solid var(--input-border);border-radius:8px!important;background:var(--input-bg);color:var(--text);font-size:13px!important;transition:border-color .15s var(--ease);}
+textarea{padding:8px 8px!important;border:1px solid var(--input-border)!important;border-radius:8px!important;background:var(--input-bg);color:var(--text);font-size:13px!important;line-height:18px;}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)!important;box-shadow:0 0 0 1px var(--ink)!important;outline:none!important;}
+input[type=checkbox]{width:16px!important;height:16px;flex:none!important;padding:0;margin:0;accent-color:var(--ink)!important;}
+label:has(>input[type=checkbox]){font-size:12px!important;line-height:18px;color:var(--text2)!important;gap:6px!important;}
+.field-label,.gen-label,.field label,.ai-config-row label,.settings-section h4{font-size:12px;line-height:18px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text2);margin-bottom:4px;}
+.field{gap:4px;}.field label{margin-bottom:0;}
+.field label .req{color:var(--signal);}
+
+/* ── Botones: uno principal por zona, el resto en silencio ── */
+.btn,.gen-btn,.tb-btn,.ai-action-btn,.btn-crear,.sb-folder-row button,.add-item-row button,.dt-lock,.sel-bar button,.tl-attach-editor-btns button,.tl-attach-edit-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 10px!important;border:1px solid var(--input-border)!important;border-radius:8px!important;
+  background:var(--card)!important;color:var(--text)!important;font-size:13px!important;font-weight:500!important;line-height:1;white-space:nowrap;cursor:pointer;filter:none!important;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease);}
+.btn:hover,.gen-btn:hover,.tb-btn:hover,.ai-action-btn:hover,.sb-folder-row button:hover,.add-item-row button:hover,.dt-lock:hover,.sel-bar button:hover,.tl-attach-editor-btns button:hover,.tl-attach-edit-btn:hover{background:var(--soft)!important;border-color:var(--tl-dot)!important;}
+.btn:active,.gen-btn:active,.tb-btn:active,.btn-crear:active{transform:scale(.98);}
+.btn>.ti,.gen-btn>.ti,.tb-btn>.ti,.ai-action-btn>.ti{color:var(--text3);font-size:14px!important;}
+.btn-blue,.btn-primary,.btn-crear,.gen-btn-green,.ai-action-btn.primary,.tl-attach-save,.sel-bar button:not(.clr-btn),#panel-turno-modal .btn-green,#panel-turno-modal .btn-orange,#imp-preview-section .btn-green,#imp-paste-tab .btn-teal,#btn-turno.green{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--on-ink)!important;}
+.btn-blue:hover,.btn-primary:hover,.btn-crear:hover,.gen-btn-green:hover,.ai-action-btn.primary:hover,.tl-attach-save:hover,.sel-bar button:not(.clr-btn):hover,#panel-turno-modal .btn-green:hover,#panel-turno-modal .btn-orange:hover,#imp-preview-section .btn-green:hover,#imp-paste-tab .btn-teal:hover,#btn-turno.green:hover{background:color-mix(in srgb,var(--ink) 86%,var(--card))!important;border-color:transparent!important;}
+.btn-blue>.ti,.btn-primary>.ti,.gen-btn-green>.ti,.ai-action-btn.primary>.ti,.tl-attach-save>.ti,#panel-turno-modal .btn-green>.ti,#panel-turno-modal .btn-orange>.ti,#imp-preview-section .btn-green>.ti,#imp-paste-tab .btn-teal>.ti,#btn-turno.green>.ti{color:inherit;}
+#limpiar-modal .btn-blue{background:var(--card)!important;color:var(--text)!important;border-color:var(--input-border)!important;}
+.btn-red,.btn-danger,.gen-btn-red,.tl-attach-del{color:var(--signal)!important;}
+.btn-red>.ti,.btn-danger>.ti,.gen-btn-red>.ti,.tl-attach-del>.ti{color:inherit!important;}
+.btn-red:hover,.btn-danger:hover,.gen-btn-red:hover,.tl-attach-del:hover{background:color-mix(in srgb,var(--signal) 8%,var(--card))!important;border-color:var(--signal)!important;}
+.solo-activo>.ti{color:var(--ok)!important;}
+.btn-sm{height:26px;padding:0 8px!important;font-size:14px!important;}
+.btn-red[id=limpiar-btn],#ses-crisis-close-modal button[onclick^=sesCrisisClose]{background:var(--signal)!important;border-color:var(--signal)!important;color:#fff!important;}
+.dark .btn-red[id=limpiar-btn]{color:#10151B!important;}
+
+/* ── Cabecera ── */
+.app-tabs{background:var(--mast);border:0;height:40px;align-items:stretch;padding:0 12px 0 14px;}
+.dark .app-tabs{border-bottom:1px solid var(--line);}
+.app-tabs>.ti{color:#fff!important;font-size:16px!important;margin:auto 6px auto 0!important;}
+.app-tabs>span{align-self:center;margin-right:16px!important;font-family:var(--fig)!important;font-size:17px!important;font-weight:600!important;white-space:nowrap;}
+.app-tab{padding:0 10px;margin:0;font-size:13px;font-weight:500;color:#A9B5C1;border-bottom:3px solid transparent;border-top:3px solid transparent;gap:6px;white-space:nowrap;transition:color .15s var(--ease);}
+.app-tab:hover{background:none;color:#fff;}
+.app-tab.active{color:#fff;border-bottom-color:#fff;}
+#tab-tracker-stale{background:#F0A24B;color:#18212B;border-radius:4px;padding:0 5px;font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;}
+#tab-reloj-vivo{color:#FFB4B7;font-size:13px;}
+.gs-input{height:28px;width:220px;border-radius:8px;font-size:13px;padding:0 24px 0 34px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);transition:background-color .15s var(--ease);}
+.gs-input:focus{width:220px;background:rgba(255,255,255,.14);border-color:#fff!important;box-shadow:none!important;}
+.gs-input::placeholder{color:#A9B5C1;}.gs-icon{left:11px;font-size:13px;color:#A9B5C1;}
+#dark-toggle-btn{height:28px;padding:0 8px!important;border-radius:8px!important;font-size:13px!important;font-weight:500!important;gap:6px!important;color:#D8DFE6!important;background:transparent!important;}
+#dark-toggle-btn:hover{background:rgba(255,255,255,.1)!important;}
+.app-tabs :focus-visible,.focus-topbar :focus-visible{outline-color:#fff;}
+.topbar{height:40px;padding:0 12px 0 14px;background:var(--topbar);color:var(--text);border-bottom:1px solid var(--line);font-family:var(--fig);font-size:17px;font-weight:600;gap:6px;}
+.topbar>.ti:first-child{display:none;}
+.topbar-right{gap:4px;font-family:var(--sans);flex-wrap:nowrap;}
+.tb-btn{padding:0 8px!important;border-color:transparent!important;background:transparent!important;color:var(--text2)!important;}
+.tb-btn:hover{border-color:transparent!important;color:var(--text)!important;}
+#btn-turno{margin:0 6px;padding:0 10px!important;}
+#btn-turno.amber{border-color:var(--ink)!important;color:var(--text)!important;}
+.turno-badge{height:28px;padding:0 4px;gap:6px;background:none;color:var(--text2);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.turno-badge>.ti{display:none;}
+.turno-badge::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--ok);}
+#gen-user-badge{background:none!important;border:0!important;padding:0 6px!important;font-size:13px!important;font-weight:500;color:var(--text2);}
+.ot-nav-btn{height:40px;padding:0 10px!important;margin:0!important;box-sizing:border-box;font-size:13px!important;font-weight:500!important;gap:6px!important;color:var(--text3)!important;border-top:3px solid transparent;border-bottom:3px solid transparent!important;}
+.ot-nav-btn:hover{color:var(--text)!important;}
+.ot-nav-btn[style*="7c83d6"],.ot-nav-btn[style*="124, 131, 214"]{color:var(--text)!important;border-bottom-color:var(--ink)!important;}
+div:has(>.ot-nav-btn){background:var(--tabs)!important;border-bottom:1px solid var(--line)!important;padding:0 12px 0 6px!important;overflow-x:auto;}
+#ot-crono-start-btn,div:has(>.ot-nav-btn) button{height:28px;padding:0 10px!important;border-radius:8px!important;font-size:13px!important;font-weight:500!important;gap:6px!important;white-space:nowrap;}
+#ot-crono-start-btn{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--on-ink)!important;}
+div:has(>.ot-nav-btn) button[onclick^=otOpenExport]{background:var(--card)!important;border:1px solid var(--input-border)!important;color:var(--text)!important;}
+#ot-crono-badge{height:28px;padding:0 0 0 8px!important;background:none!important;border:1px solid var(--signal)!important;border-radius:8px!important;}
+#ot-crono-badge>span:first-child{color:var(--signal)!important;font-size:12px!important;white-space:nowrap;}
+#ot-crono-display{font-family:var(--fig)!important;font-size:16px!important;color:var(--text)!important;font-variant-numeric:tabular-nums;}
+#ot-crono-badge button{height:26px;border-radius:0 7px 7px 0!important;background:var(--signal)!important;color:#fff!important;}
+.dark #ot-crono-badge button{color:#10151B!important;}
+
+/* ── Barras laterales ── */
+.sidebar,.ses-sidebar{width:264px;min-width:264px;background:var(--card);border-right:1px solid var(--line);}
+.sb-top,.ses-sb-top{padding:12px;gap:6px;border-bottom:1px solid var(--line);}
+.sb-top input.sb-search{margin-bottom:6px;}
+.sb-new-row,.sb-folder-row{gap:6px;margin-top:0;}.sb-folder-row{margin-top:6px;}
+.sb-folder-row button{padding:0 8px!important;gap:4px;}
+.sb-folder-row button>.ti{color:var(--text3);}
+.ses-sb-top>div{margin-top:0!important;}
+.ses-sb-top>div:nth-child(2){gap:6px!important;}
+.ses-sb-top>div:nth-child(3){padding-top:0!important;border:0!important;}
+.ses-sb-top>div:nth-child(3)>div:last-child{gap:6px!important;}
+.stale-bar{display:none;align-items:center;margin-top:8px;padding:6px 8px;font-size:12px;line-height:16px;font-weight:500;border-radius:8px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 8%,var(--card));color:var(--warn);}
+.stale-bar.on{background:var(--warn);border-color:var(--warn);color:var(--on-ink);}
+.sb-scroll{padding:6px;}
+.day-folder{border:0;margin-bottom:8px;}
+.day-header{height:26px;padding:0 6px;gap:6px;border-radius:8px;background:none!important;font-size:12px;font-weight:500;color:var(--text2);}
+.day-header:hover{background:var(--sb-hover)!important;}
+.day-header .ti{font-size:13px!important;color:var(--text3)!important;}
+.day-count{padding:0;background:none;font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums;}
+.day-tickets{padding:0;}
+.day-tickets>div[style]{padding:4px 6px 4px 30px!important;font-size:12px!important;font-style:normal!important;color:var(--text3)!important;}
+.day-tickets.drag-over{outline-color:var(--ink);border-radius:8px;}
+.tk-item{padding:6px 6px 6px 30px;margin:0 0 2px;gap:0;border:0;border-radius:8px;background:none;font-size:13px;line-height:18px;transition:background-color .15s var(--ease);}
+.tk-item b{font-weight:500!important;font-variant-numeric:tabular-nums;}
+.tk-item.active{background:var(--sb-active);font-weight:400;}.tk-item.active b{font-weight:600!important;}
+.tk-item.archived{font-style:normal;}
+.tk-cnt{font-size:12px;line-height:16px;color:var(--text3);font-weight:400;}
+.tk-cerrado,.dark .tk-cerrado{color:var(--ok);font-weight:500;}
+.tk-stale,.arch-badge.stale{background:none;border:0;padding:0;margin-top:0;font-size:12px;line-height:16px;font-weight:500;color:var(--warn);}
+.arch-clean{height:26px;margin:0 0 4px;padding:0 6px 0 30px;border:0;border-radius:8px;text-align:left;font-size:12px;color:var(--text2);}
+.arch-clean:hover{background:var(--sb-hover);color:var(--signal);}
+.fold-del,.tl-del,.ses-entry-del{font-size:13px;border-radius:4px;}
+.fold-del:focus-visible,.tl-del:focus-visible,.ses-entry-del:focus-visible{opacity:1;}
+.fold-del:hover,.tl-del:hover,.ses-entry-del:hover,.par-badge-rm:hover,.tk-badge-rm:hover{color:var(--signal);}
+.sb-empty{font-size:12px;}
+.sel-bar{height:38px;padding:0 14px;gap:6px;background:var(--soft);color:var(--text);font-size:13px;}
+.sel-bar .clr-btn{margin-left:0;border-color:transparent!important;background:none!important;}
+#ses-list{padding:6px;}
+.ses-item{padding:6px 8px;margin-bottom:2px;border:0;border-radius:8px;}
+.ses-item.active{background:var(--sb-active);}
+.ses-item.crisis{background:color-mix(in srgb,var(--signal) 9%,var(--card));}
+.ses-item-title{display:block;font-size:13px;line-height:18px;font-weight:500;}
+.ses-item.crisis .ses-item-title{color:var(--signal);}
+.ses-item-meta{font-size:12px;line-height:16px;margin-top:0;}
+
+/* ── Luz de estado: la firma visual de la suite ── */
+.s-chip::before,#dash-filter-chips button::before,.tl-spill::before,.focus-pill::before,.badge::before{content:"";flex:none;width:10px;height:10px;border-radius:2px;background:currentColor;}
+.s-chip,#dash-filter-chips button{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px!important;border:1px solid var(--input-border)!important;border-radius:8px!important;font-size:13px!important;font-weight:500!important;line-height:1;-webkit-text-fill-color:var(--text);transition:background-color .15s var(--ease),border-color .15s var(--ease);}
+.s-chip:hover,#dash-filter-chips button:hover{border-color:var(--tl-dot)!important;}
+.dark .s-chip:not(.sel)::before,.dark #dash-filter-chips button::before,.dark .tl-spill::before,.dark .focus-pill::before{filter:brightness(1.55);}
+.s-chip:not(.sel),#dash-filter-chips button:not([style*="color:#fff"]){background:var(--card)!important;}
+.status-chips{gap:6px;padding:0;}
+.s-chip.sel,#dash-filter-chips button[style*="color:#fff"]{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 40px var(--soft);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:var(--text);}
+.s-chip.sel::before,#dash-filter-chips button[style*="color:#fff"]::before{background:inherit;-webkit-background-clip:border-box;background-clip:border-box;}
+.s-chip.chip-over{outline-color:var(--ink);}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:0;background:none!important;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;-webkit-text-fill-color:var(--text);white-space:nowrap;}
+.badge-blue{color:#3E7CB1;}.badge-yellow{color:#D98A1F;}.badge-red{color:var(--signal);}.badge-green{color:var(--ok);}.badge-orange{color:#D98A1F;}.badge-gray::before{display:none;}
+.dash-status-pill,.stat-pill{position:relative;}
+.dash-status-pill{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;font-weight:500;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:var(--text2);}
+.dash-status-pill::before{content:"";width:10px;height:10px;border-radius:2px;background:inherit;background-clip:border-box;-webkit-background-clip:border-box;}
+
+/* ── Panel del ticket ── */
+.main{padding:16px;gap:12px;}
+.main>*{width:100%;max-width:1240px;}
+#panel-main{gap:14px!important;}
+.main-title{font-family:var(--fig);font-size:20px;line-height:24px;font-weight:500;gap:6px;color:var(--text3);}
+.main-title span.tid{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
+.arch-badge{margin-left:8px;padding:0;background:none;font-family:var(--sans);font-size:13px;line-height:18px;text-transform:lowercase;}
+.arch-badge::first-letter{text-transform:uppercase;}
+.arch-badge.stale{text-transform:none;font-size:13px;}
+.arch-badge.cerrado{background:none;color:var(--ok);font-weight:500;}
+.dt-row{gap:6px;}.dt-row input{flex:0 1 176px;}
+.dt-lock{color:var(--text2)!important;}.dt-lock.locked{border-color:var(--ink)!important;color:var(--text)!important;}
+.field-label .ti{display:none;}
+.field-label>span{font-size:12px!important;}
+#smart-tpl-hint{color:var(--text3)!important;font-size:12px!important;}
+.tpl-chips,#ses-quick-chips{gap:6px!important;}
+#ses-quick-chips{margin-top:6px!important;}
+.tpl-chip,.ses-tpl-btn{height:22px;padding:0 8px;max-width:280px;border:1px solid var(--line)!important;border-radius:6px;background:transparent!important;color:var(--text2)!important;font-size:12px;line-height:1;transition:background-color .15s var(--ease);filter:none!important;}
+.tpl-chip[style*="2e7d32"]{border-color:var(--tl-dot)!important;color:var(--text)!important;background:var(--card)!important;}
+.tpl-chip:hover,.ses-tpl-btn:hover{background:var(--card)!important;color:var(--text)!important;border-color:var(--tl-dot)!important;}
+.comment-wrap textarea,.ses-textarea{min-height:88px;padding-right:52px!important;display:block;}
+#tk-comment[style*="252, 228, 236"]{background:var(--soft)!important;}
+.btn-send{right:8px;bottom:8px;width:32px;height:26px;border-radius:8px;background:var(--ink)!important;color:var(--on-ink);font-size:14px;}
+.btn-send:hover{background:color-mix(in srgb,var(--ink) 86%,var(--card))!important;}
+.private-badge{background:none;border:0;padding:0;color:var(--text2);font-size:12px;font-weight:500;gap:5px;}
+#private-note-hint{color:var(--text2)!important;font-size:12px!important;}
+.section-toggle{font-size:12px;font-weight:500;color:var(--text2);gap:4px;}
+.resolution-wrap textarea{min-height:72px;}
+.action-row{gap:6px;}.action-row .btn-red{margin-left:auto;border-color:transparent!important;background:none!important;}
+.action-row .btn-red:hover{background:color-mix(in srgb,var(--signal) 8%,var(--bg))!important;}
+.hist-title{padding-top:14px;border-top:1px solid var(--line);font-family:var(--fig);font-size:17px;line-height:20px;font-weight:600;gap:6px;}
+.hist-title label{font-family:var(--sans);}
+.hist-count{font-family:var(--sans);font-size:13px;color:var(--text3);}
+.empty-state,.no-ticket,.gs-empty,.ses-empty{font-size:13px;}
+.no-ticket{padding:64px 0;}
+#autocomplete-box,#ses-mention-box,#ses-ticket-dropdown,.gs-panel{border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(16,21,27,.14)!important;}
+.ac-item,.mention-item{padding:6px 8px;font-size:13px;}
+.ac-item:hover,.ac-item.ac-sel,.mention-item:hover{background:var(--soft);color:var(--text);}
+.ac-item .ac-tag{background:none;font-size:12px;color:var(--text3);}
+
+/* ── Bitácora: hora a la izquierda, luz sobre la línea, nota a la derecha ── */
+.timeline,#ses-timeline{padding:0!important;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.timeline::before,.tl-dot,#ses-tl-ruler,.tl-sep,.tl-meta>.ti,#ses-timeline>div>div:first-child:not(.ses-entry-card){display:none!important;}
+.timeline>.empty-state,#ses-timeline>.empty-state{padding:16px!important;text-align:center;}
+.tl-entry,#ses-timeline>div{margin:0!important;}
+.tl-entry+.tl-entry,#ses-timeline>div+div:not(#ses-tl-ruler){border-top:1px solid var(--border3);}
+#ses-tl-ruler+div{border-top:0!important;}
+.tl-card,.ses-entry-card,.ses-entry-card.type-critico{position:relative;margin:0;padding:12px 14px 8px 0;background:none;border-width:0;border-radius:0;}
+.tl-card::after,.ses-entry-card::after{content:"";position:absolute;left:220px;top:0;bottom:0;width:1px;background:var(--line);}
+.tl-card::before,.ses-entry-card::before{content:"";position:absolute;z-index:1;left:214px;top:20px;width:0;height:12px;border-left:13px solid;border-left-color:inherit;border-radius:3px;outline:3px solid var(--card);}
+.tl-card.is-private{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--border3) 7px 8px);}
+.tl-card.is-private .tl-comment{color:var(--text2);}
+.tl-inner,.ses-entry-inner{display:grid;grid-template-columns:180px minmax(0,1fr);column-gap:40px;padding:0 0 0 14px;}
+.tl-meta,.ses-entry-meta{align-content:flex-start;align-items:center;gap:4px 6px;margin:0;font-size:12px;line-height:18px;color:var(--text2);}
+.tl-dt-edit{width:auto!important;min-width:0!important;height:24px;padding:0!important;border:0;border-radius:4px!important;background:none;font-size:12px!important;font-weight:400;color:var(--text3);font-variant-numeric:tabular-nums;}
+.tl-dt-edit[type=time]{order:-1;flex:none;font-family:var(--fig)!important;font-size:17px!important;font-weight:600;color:var(--text);}
+.tl-dt-edit::-webkit-calendar-picker-indicator{width:12px;height:12px;margin:0;padding:0;opacity:0;cursor:pointer;}
+.tl-dt-edit:hover::-webkit-calendar-picker-indicator,.tl-dt-edit:focus::-webkit-calendar-picker-indicator{opacity:.6;}
+.tl-spill,.focus-pill{display:inline-flex;align-items:center;gap:5px;padding:0;border:0!important;background:none!important;font-size:12px;font-weight:500;-webkit-text-fill-color:var(--text2);}
+.tl-spill::before,.focus-pill::before{display:none;}
+.tl-new{margin:0;padding:0;background:none;color:var(--text3);font-size:12px;font-weight:400;display:inline-block;text-transform:lowercase;}
+
+.tl-del,.ses-entry-del{position:absolute;right:12px;top:14px;padding:4px;color:var(--text3);}
+.ses-entry-meta>span[style*="chip-bg"],.ses-entry-meta>span[style*="fce4ec"]{padding:0!important;background:none!important;font-size:12px!important;font-weight:400!important;color:var(--text2)!important;}
+.ses-entry-meta>span[style*="fce4ec"]{color:var(--signal)!important;font-weight:500!important;}
+.ses-push-badge{padding:0;border:0;background:none;color:var(--text3);font-size:12px;font-weight:400;}
+.tl-comment,.ses-entry-text{padding-right:16px;font-size:13px;line-height:19px;max-width:76ch;}
+.type-critico .ses-entry-text{font-weight:500;}
+.ses-entry-text .mention{background:var(--soft);color:var(--text);}
+.tl-attach{margin:4px 0 0 264px;border:0;}
+.tl-attach-toggle{padding:0;height:24px;gap:5px;font-size:12px;color:var(--text3);}
+.tl-attach-toggle *{opacity:1!important;color:inherit!important;}
+.tl-attach-toggle span{font-size:12px!important;}
+.tl-attach-toggle:hover{color:var(--text);}
+.tl-attach-edit-btn{height:24px;padding:0 6px!important;font-size:12px!important;}
+.tl-attach-body{margin-top:6px;border-radius:8px;padding:8px;font-size:12px;}
+.tl-attach-editor{margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;}
+.tl-attach-editor-btns{gap:6px;margin-top:6px;}.tl-attach-editor-btns button{height:26px;}
+[contenteditable=true]{background:var(--input-bg)!important;outline:1px solid var(--ink)!important;outline-offset:4px;}
+
+/* ── Vista de turno ── */
+.dashboard{padding:16px;gap:12px;}
+.dash-header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;}
+.dash-title{font-family:var(--fig);font-size:20px;line-height:24px;font-weight:600;}
+.dash-title>.ti{display:none;}
+.dash-stats{grid-column:1/-1;grid-row:2;}
+.dash-stats,.stats-grid{display:flex;flex-wrap:wrap;gap:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.stat-pill,.stat-card{flex:1 1 160px;min-width:0;padding:14px 16px;border-width:0;border-radius:0;background:none;text-align:left;box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line);}
+.stat-pill{display:flex;flex-direction:column-reverse;gap:6px;}
+.stat-pill .sv,.stat-value{font-family:var(--fig)!important;font-size:30px;line-height:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)!important;}
+.stat-pill .sl,.stat-label{margin:0;font-size:13px;line-height:18px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text2);}
+.stat-pill[style] .sl{display:flex;align-items:center;gap:6px;border-color:inherit;}
+.stat-pill[style]{border-style:solid;}
+.stat-pill[style] .sl::before{content:"";width:0;height:12px;border-left:12px solid;border-left-color:inherit;border-radius:3px;}
+#dash-filter-row>span{font-size:13px!important;color:var(--text2)!important;margin-right:4px;}
+#dash-filter-chips{gap:6px!important;}
+#dash-filter-row .btn{height:26px;border-color:transparent!important;background:none!important;color:var(--text2)!important;}
+.dash-grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
+.dash-card{display:flex;flex-direction:column;padding:14px;border:1px solid var(--line);border-radius:12px;transition:border-color .15s var(--ease);}
+.dash-card:hover{box-shadow:none;border-color:var(--ink);}
+.dash-card-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.dash-card-head>.ti{display:none;}
+.dash-card-id{font-family:var(--fig);font-size:17px;line-height:19px;font-weight:600;font-variant-numeric:tabular-nums;}
+.dash-last-comment{font-size:13px;line-height:18px;margin-bottom:12px;min-height:40px;}
+.dash-meta{margin-top:auto;gap:4px 12px;font-size:12px;line-height:18px;color:var(--text3);font-variant-numeric:tabular-nums;}
+.dash-meta>span{color:var(--text3)!important;display:inline-flex;align-items:center;gap:5px;}
+.dash-meta>span.tk-stale{color:var(--warn)!important;}
+.dash-meta .ti{font-size:13px;}
+.dash-empty{grid-column:1/-1;padding:40px 0;text-align:center;font-size:13px;color:var(--text3);}
+
+/* ── OT ── */
+.ot-app{padding:16px!important;font-size:13px;}
+.ot-section>*{max-width:1400px;}
+.card,.gen-card,.panel-card,.ai-panel{background:var(--card);border:1px solid var(--line)!important;border-radius:12px;padding:14px 16px 16px;margin-bottom:12px;}
+.panel-card,.ai-panel{gap:12px;margin-bottom:0;}
+.card-title,.modal-box h3,.modal .card-title,#turno-modal-title,#panel-settings>div:first-child>span,#panel-help>div:first-child>span,.ai-header{font-family:var(--fig);font-size:16px!important;line-height:20px;font-weight:600!important;letter-spacing:0;text-transform:none;color:var(--text)!important;margin-bottom:8px;}
+.card-title::after{display:none;}
+.modal-box h3,#turno-modal-title,.ai-header,#panel-settings>div:first-child>span,#panel-help>div:first-child>span{margin:0;}
+.modal-box h3>.ti,#panel-settings>div:first-child>span>.ti,#panel-help>div:first-child>span>.ti,.ai-header>.ti{display:none;}
+.grid{gap:12px;}
+.time-wrap input,.duration-display,.mono{font-variant-numeric:tabular-nums;letter-spacing:0!important;}
+.time-wrap input{padding-right:36px!important;}
+.clock-btn{right:6px;padding:4px;font-size:14px;color:var(--text3);}.clock-btn:hover{color:var(--text);}
+.toggle-group{gap:6px;}
+.toggle-btn,#mod-crono-start .toggle-btn,#mod-crono-stop .toggle-btn{height:28px;padding:0 8px;border:1px solid var(--input-border);border-radius:8px;background:var(--card);color:var(--text)!important;font-size:13px;font-weight:500;line-height:1;transition:background-color .15s var(--ease),border-color .15s var(--ease);}
+.toggle-btn:hover,#mod-crono-start .toggle-btn:hover,#mod-crono-stop .toggle-btn:hover{border-color:var(--ink);color:var(--text);}
+.toggle-btn.selected,.toggle-btn[class*="sel-"],.dark .toggle-btn[class*="sel-"],#mod-crono-start .toggle-btn[class*="sel-"],#mod-crono-stop .toggle-btn[class*="sel-"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--on-ink)!important;font-weight:500;}
+.duration-display{height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);font-family:var(--fig);font-size:20px;font-weight:600;color:var(--text);}
+.ot-flag{gap:6px;height:28px;padding:0 8px;border-radius:8px;border:1px solid!important;font-size:13px;font-weight:500;}
+.ot-flag.inside{color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card));border-color:color-mix(in srgb,var(--ok) 35%,transparent)!important;}
+.ot-flag.outside{color:var(--signal);background:color-mix(in srgb,var(--signal) 7%,var(--card));border-color:color-mix(in srgb,var(--signal) 35%,transparent)!important;}
+.form-actions{gap:6px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line);}
+.ot-section>.form-actions{border:0;margin:0;padding:0;}
+.filter-bar{gap:6px;}.filter-bar label{font-size:13px;color:var(--text2);display:inline-flex;align-items:center;}
+.stats-grid{margin-bottom:12px;}
+.stat-card{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:end;}
+.stat-label{grid-column:1/-1;margin-bottom:12px;}
+.stat-sub{margin:0;font-size:12px;line-height:16px;color:var(--text3);}
+.charts-grid{grid-template-columns:3fr 2fr;gap:12px;}
+.charts-grid .card{margin:0;}
+.charts-grid .card:first-child{grid-row:1/3;}
+.bar-chart{gap:8px;}
+.bar-row{gap:8px;}
+.bar-label{width:120px;text-align:left;font-size:13px;color:var(--text);}
+.bar-track{height:8px;border-radius:2px;background:var(--border3);}
+.bar-fill{border-radius:2px;background:#9AA7B5!important;transition:none;}
+.dark .bar-fill{background:#5B6978!important;}
+.bar-row:first-child .bar-fill{background:var(--ink)!important;}
+.bar-label[title*="Crítico"]+.bar-track .bar-fill{background:var(--signal)!important;}
+.bar-count{width:32px;font-family:var(--fig);font-size:16px;line-height:18px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
+#ch-cat{gap:14px;}#ch-cat .bar-track{height:20px;border-radius:4px;}#ch-cat .bar-fill{border-radius:4px;}
+table{font-size:13px;font-variant-numeric:tabular-nums;}
+thead th{padding:0 8px 6px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text3);}
+tbody td{padding:8px 8px;}
+tbody tr{border-color:var(--border3);}tbody tr:last-child{border-bottom:0;}
+tbody tr:hover{background:var(--card2);}
+td.mono[style]{color:var(--text)!important;}
+.empty{padding:28px 16px;}.empty-icon{font-size:22px;}
+.export-btns{gap:6px;}
+.clock-popup,.ot-app .clock-popup,.dark .ot-app .clock-popup,.dark .clock-popup{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(16,21,27,.14);}
+.clock-ok{height:26px;background:var(--ink);color:var(--on-ink);border-radius:8px;}.clock-ok:hover{background:var(--ink);}
+.hand-m,.clock-center{background:var(--signal);}
+
+/* ── Generador ── */
+.gen-wrap{padding:16px;}
+.gen-grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
+.gen-btn-row{gap:6px;margin-bottom:8px;}
+.gen-historial h3{margin:0 0 6px;font-family:var(--fig);font-size:16px;line-height:20px;font-weight:600;color:var(--text);}
+.gen-registro{padding:8px 0;border-bottom:1px solid var(--border3);font-size:13px;overflow-wrap:anywhere;}
+.gen-registro:last-child{border:0;}
+
+/* ── Sesiones ── */
+#ses-header,#ses-input-area{padding:12px 16px!important;}
+#ses-header>div:first-child{gap:6px!important;}
+#ses-title-edit{height:28px!important;padding:0!important;font-family:"Barlow Condensed","Arial Narrow",sans-serif!important;font-size:19px!important;font-weight:600!important;}
+#ses-title-edit:focus{box-shadow:0 1px 0 var(--ink)!important;border-radius:0!important;}
+#ses-header select,#ses-header input[type=date],#ses-input-area select,#ses-input-area input[type=date],#ses-input-area input[type=time],#ses-hist-search~select{width:auto;}
+#ses-input-area #ses-entry-speaker{width:200px!important;}
+#ses-input-area>div:first-child{gap:6px!important;margin-bottom:6px!important;}
+#ses-part-badges:not(:empty),#ses-linked-badges:not(:empty){gap:4px 12px!important;margin-top:6px!important;}
+.par-badge,.tk-badge-link,.ai-provider-badge{padding:0;border:0;border-radius:0;background:none;color:var(--text2);font-size:12px;font-weight:500;gap:5px;}
+.tk-badge-link:hover{background:none;color:var(--text);text-decoration:underline;}
+div:has(>#ses-hist-search){padding:6px 16px!important;gap:8px!important;}
+#ses-hist-search{height:26px!important;padding:0!important;box-shadow:none!important;}
+#ses-filter-type{height:26px!important;}
+#ses-hist-count,#ses-entry-count{font-size:12px!important;}
+#ses-timeline-wrap{padding:12px 16px 16px!important;}
+#ses-stat-bar{padding:8px 16px!important;gap:16px!important;font-size:12px!important;font-variant-numeric:tabular-nums;}
+#ses-stat-bar b{font-weight:500!important;color:var(--text2)!important;}
+#ses-stat-bar span>span{font-weight:600;color:var(--text);}
+#ses-crisis-btn{background:transparent!important;border-color:var(--signal)!important;color:var(--signal)!important;margin-right:6px;}
+#ses-crisis-btn>.ti{color:inherit;}
+#ses-crisis-badge{align-items:center;gap:5px;margin-left:12px!important;padding:0!important;background:none!important;font-family:var(--fig)!important;font-size:17px!important;color:#fff!important;font-variant-numeric:tabular-nums;}
+.crisis-mode .topbar{background:#B31B23!important;border-color:#B31B23;color:#fff;}
+.crisis-mode .topbar .tb-btn,.crisis-mode .turno-badge,.crisis-mode #gen-user-badge{color:#fff!important;}
+.crisis-mode .topbar .tb-btn:hover{background:rgba(255,255,255,.16)!important;}
+.crisis-mode .topbar .tb-btn>.ti{color:inherit;}
+.crisis-mode #ses-crisis-btn,.crisis-mode #btn-turno{background:#fff!important;border-color:#fff!important;color:#B31B23!important;}
+.crisis-mode #ses-header,.crisis-mode #ses-input-area{background:color-mix(in srgb,var(--signal) 6%,var(--card))!important;border-bottom-color:color-mix(in srgb,var(--signal) 30%,var(--line))!important;}
+
+/* ── Ventanas ── */
+.modal-overlay{backdrop-filter:none;background:var(--modal-overlay);}
+.modal-box,.modal,.modal-overlay>div[style]{padding:16px!important;gap:12px;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card)!important;box-shadow:0 16px 48px rgba(16,21,27,.24)!important;}
+.modal-box{min-width:min(420px,94vw)!important;}
+.modal-close,.modal-overlay button[style*="position:absolute"]{top:20px!important;right:20px!important;width:32px;height:26px;border-radius:8px;font-size:16px!important;color:var(--text3)!important;}
+.modal-close:hover,.modal-overlay button[style*="position:absolute"]:hover{background:var(--soft)!important;color:var(--text)!important;}
+.export-opts{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.export-opt{gap:8px;padding:8px 12px;border:0!important;border-radius:0;}
+.export-opt+.export-opt{border-top:1px solid var(--border3)!important;}
+.export-opt:hover{background:var(--soft);}
+.export-opt>.ti{color:var(--text3)!important;font-size:16px!important;}
+.export-opt-title{font-size:13px;font-weight:500;color:var(--text)!important;}
+.export-opt-desc{font-size:12px;line-height:16px;margin:0;color:var(--text3);}
+#export-scope-label,#ses-export-scope{padding:0!important;border:0!important;background:none!important;font-size:13px!important;color:var(--text2)!important;margin:0!important;}
+.import-tabs{gap:14px;border-bottom:1px solid var(--line);}
+.import-tab{padding:6px 0;font-size:13px;font-weight:500;border-bottom-width:2px;margin-bottom:-1px;}
+.import-tab.active{color:var(--text);border-color:var(--ink);}
+.import-zone{padding:18px;border:1px dashed var(--tl-dot);border-radius:12px;font-size:12px;}
+.import-zone:hover,.import-zone.dragover{background:var(--soft);border-color:var(--ink);}
+.import-zone>.ti{font-size:20px!important;}
+.import-preview{border-radius:8px;padding:8px;font-size:12px;}
+.import-mapping{display:flex;flex-direction:column;gap:6px;}
+.map-row{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:6px;}
+#backup-stats{font-size:13px!important;line-height:19px!important;}
+#backup-stats>b[style*="color"]{color:var(--text)!important;margin-top:6px!important;}
+#backup-status{border-radius:8px!important;padding:8px 8px!important;background:var(--soft)!important;color:var(--text)!important;font-size:13px!important;}
+#ses-import-status{border-radius:8px!important;background:var(--soft)!important;color:var(--text)!important;}
+.settings-section h4{margin-bottom:6px;color:var(--text);font-size:13px;}
+.settings-section h4>.ti{display:none;}
+.editable-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 12px;margin-bottom:6px;}
+.editable-item,.add-item-row{display:flex;align-items:center;gap:6px;}
+.add-item-row{max-width:420px;}
+.del-item{flex:none;width:32px;height:26px;border:0;border-radius:8px;background:none;color:var(--text3);cursor:pointer;}
+.del-item:hover{background:var(--soft);color:var(--signal);}
+.divider{border-color:var(--border3);margin:0;}
+.turno-info{padding:8px 12px;border-radius:8px;background:var(--soft);color:var(--text);font-size:13px;}
+.kbd{display:inline-block;margin-right:6px;padding:2px 5px;border-radius:4px;border-bottom-width:2px;font-family:var(--sans);font-size:12px;color:var(--text);}
+#panel-help>div:last-child{font-size:13px!important;gap:8px 16px!important;}
+.ai-provider-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.ai-provider-card{padding:8px;border:1px solid var(--line);border-radius:8px;transition:border-color .15s var(--ease);}
+.ai-provider-card:hover{border-color:var(--ink);}
+.ai-provider-card.selected{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--card);}
+.ai-provider-card .pv-name{font-size:13px;font-weight:500;gap:6px;}.ai-provider-card .pv-name .ti{color:var(--text3)!important;font-size:14px!important;}
+.ai-provider-card .pv-desc{font-size:12px;color:var(--text3);}
+.ai-response{border-color:var(--line);border-radius:8px;padding:8px;font-size:13px;}
+.ai-spinner,#ses-ai-spinner{color:var(--text2)!important;font-size:13px;}
+.gs-panel{top:60px;}
+.gs-section{padding:8px 6px;}
+.gs-section-title{padding:0 8px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text3);}
+.gs-section-title .gs-badge{display:none;}
+.gs-result{padding:6px 8px;border-radius:8px;gap:8px;}
+.gs-result:hover{background:var(--soft);}
+.gs-result>.ti{color:var(--text3)!important;}
+.gs-result-id{font-size:13px;color:var(--text);}
+.gs-result-text{font-size:13px;}
+.gs-badge{padding:0;background:none!important;color:var(--text2)!important;font-size:12px;font-weight:500;white-space:nowrap;}
+/* Modo lectura */
+.focus-overlay{color:var(--text);}
+.focus-topbar{height:40px;padding:0 16px;background:var(--mast);font-family:var(--fig);font-size:17px;font-weight:500;}
+.focus-topbar>.ti{display:none;}
+.focus-topbar>span{color:#fff!important;font-size:17px!important;margin:0!important;}
+.focus-topbar button{height:28px;padding:0 10px!important;border-radius:8px!important;font-size:13px!important;font-weight:500!important;background:transparent!important;border:1px solid rgba(255,255,255,.3)!important;}
+.focus-card{position:relative;margin:0 0 8px;padding:12px 14px 12px 44px;border:1px solid var(--line);border-left-width:0;border-radius:12px;}
+.focus-card::before{content:"";position:absolute;left:18px;top:20px;width:0;height:12px;border-left:12px solid;border-left-color:inherit;border-radius:3px;}
+.focus-card{box-shadow:-1px 0 0 var(--line);}
+.focus-meta{gap:4px 12px;margin-bottom:6px;font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums;}
+.focus-meta .ti{display:none;}
+.focus-meta>span[style*="e8eaf6"]{padding:0!important;background:none!important;color:var(--text3)!important;font-weight:400!important;font-size:12px!important;text-transform:lowercase;}
+.focus-comment{font-size:14px;line-height:22px;}
+#focus-content>div[style*="f9fbe7"]{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:14px 14px 14px 44px!important;}
+#focus-content>div[style*="f9fbe7"]>div:first-child{color:var(--ok)!important;text-transform:none!important;font-size:13px!important;}
+#ses-focus-content>div>div:last-child{border:1px solid var(--line)!important;border-radius:12px!important;padding:12px 14px!important;}
+#ses-focus-content>div>div:first-child{border-radius:2px!important;top:22px!important;}
+#ses-focus-content>div>div:last-child>div:first-child{font-size:12px!important;}
+#ses-focus-content>div>div:last-child>div:first-child>span[style*="background"]{padding:0!important;background:none!important;-webkit-text-fill-color:var(--text2);}
+#ses-focus-content>div>div:last-child>div:last-child{font-size:14px!important;line-height:22px!important;font-family:var(--texto);}
+/* Ingreso */
+#suite-login,.dark #suite-login{background:#18212B!important;}
+.dark #suite-login{background:#0B0F14!important;}
+#suite-login>div,.dark #suite-login>div{width:360px;padding:32px!important;gap:12px!important;border:0;border-radius:16px!important;background:var(--card)!important;box-shadow:none!important;}
+#suite-login>div>div:first-child{justify-content:flex-start!important;margin-bottom:12px!important;}
+#suite-login>div>div:first-child .ti{color:var(--text)!important;font-size:24px!important;}
+#suite-login>div>div:first-child>div>div{font-family:var(--fig);font-size:30px!important;line-height:32px;font-weight:600!important;color:var(--text)!important;}
+#suite-login input{height:44px!important;font-size:16px!important;}
+#suite-login button{height:44px;border-radius:8px!important;background:var(--ink)!important;color:var(--on-ink)!important;font-size:15px!important;font-weight:500!important;}
+#suite-login-err{color:var(--signal)!important;font-size:14px!important;}
+#suite-login>div>div:last-child{margin-top:8px!important;font-size:13px!important;text-align:left;color:var(--text3)!important;}
+/* Avisos */
+#ses-toast,.toast,body>div[style*="bottom:24px"],body>div[style*="bottom: 24px"]{border:0!important;border-radius:8px!important;padding:8px 12px!important;background:var(--ink)!important;color:var(--on-ink)!important;font-family:var(--sans)!important;font-size:13px!important;font-weight:500!important;}
+::-webkit-scrollbar{width:10px;height:10px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--input-border);border-radius:8px;border:2px solid var(--card);}
+
+/* ── Pantallas angostas ── */
+@media(max-width:1280px){
+  .app-tabs{padding:0 8px;}.app-tabs>span{margin-right:6px!important;}.app-tab{padding:0 8px;}
+  .gs-input,.gs-input:focus{width:160px;}
+}
+@media(max-width:1100px){
+  .app-tabs,.topbar{overflow-x:auto;}.topbar-right{flex-shrink:0;}.app-tab{flex-shrink:0;}
+  .tl-inner,.ses-entry-inner{grid-template-columns:1fr;gap:4px;padding-left:44px;}
+  .tl-card::after,.ses-entry-card::after{display:none;}
+  .tl-card::before,.ses-entry-card::before{left:16px;}
+  .tl-attach{margin-left:44px;}
+}
+@media(max-width:768px){
+  .charts-grid{grid-template-columns:1fr;}.charts-grid .card:first-child{grid-row:auto;}
+  .main,.dashboard,.gen-wrap,.ot-app{padding:12px!important;}
+  .card,.gen-card{padding:12px;}
+  .stat-pill,.stat-card{flex-basis:40%;padding:12px;}
+  .grid-4{grid-template-columns:1fr;}.span-2,.span-4{grid-column:span 1;}
+  .body{flex-direction:column;}
+  .sidebar{width:100%;max-height:44vh;}
+  .topbar{height:auto;min-height:56px;}
+  .action-row .btn-red{margin-left:0;}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+
+/* ── Ajustes finos ── */
+.tl-inner,.ses-entry-inner{grid-template-columns:196px minmax(0,1fr);}
+.tl-card::after,.ses-entry-card::after{left:236px;}
+.tl-card::before,.ses-entry-card::before{left:230px;}
+.tl-attach{margin-left:280px;}
+.tl-dt-edit[type=date]{margin-left:4px;}
+.tl-spill{order:0;}
+.day-header .fold-del{order:1;}.day-header .day-count{order:2;}
+#smart-tpl-hint{align-items:center;gap:5px;}
+@media(max-width:1100px){.tl-inner,.ses-entry-inner{grid-template-columns:1fr;}.tl-card::before,.ses-entry-card::before{left:16px;}.tl-attach{margin-left:44px;}}
+.tl-dt-edit{position:relative;}
+.tl-dt-edit::-webkit-calendar-picker-indicator{position:absolute;right:0;top:6px;}
+.tl-dt-edit[type=date]{width:78px!important;margin-left:0;}
+.tl-card.is-private{background:var(--card2);}
+.gs-result-text{font-family:var(--sans)!important;}
+mark,.gs-result-text mark{background:var(--hist-match)!important;color:inherit;border-radius:2px;}
+.modal-overlay>div[style]:not(.modal-box):not(.modal)>div:first-of-type{font-family:var(--fig);font-size:16px!important;line-height:20px;}
+#crono-stop-summary{font-family:var(--sans)!important;font-size:13px!important;font-variant-numeric:tabular-nums;}
+.stat-card{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 8px;}
+.stat-label{flex:1 0 100%;margin-bottom:8px;}
+.stat-value{white-space:nowrap;}
+.ot-nav-btn{white-space:nowrap;}
+@media(max-width:1100px){#ses-title-edit{flex:1 0 100%!important;}}
+@media(max-width:768px){
+  div:has(>#ses-sidebar){flex-direction:column!important;overflow-y:auto!important;}
+  #ses-sidebar{width:100%;flex:none;max-height:44vh;}
+  #ses-sidebar+div,#ses-panel{flex:none!important;overflow:visible!important;}
+  #ses-header,#ses-input-area{padding:12px!important;}
+  #ses-timeline-wrap{flex:none!important;overflow:visible!important;padding:12px!important;}
+}
+.stat-card{align-items:baseline;align-content:flex-start;}
+@media(max-width:768px){.stat-value,.stat-pill .sv{font-size:40px;line-height:40px;}}
+
+/* ── Densidad compacta: columnas de la bitácora y medidas fijas ── */
+.sidebar,.ses-sidebar{width:232px;min-width:232px;}
+.app-tab{border-top-width:2px;border-bottom-width:2px;}
+.gs-input,.gs-input:focus{width:200px;padding-left:30px;}
+.comment-wrap textarea,.ses-textarea{min-height:60px;padding-right:44px!important;}
+.resolution-wrap textarea{min-height:56px;}
+.btn-send{width:26px;height:26px;border-radius:6px;font-size:14px;right:6px;bottom:6px;}
+.btn,.gen-btn,.tb-btn,.ai-action-btn,.btn-crear,.sb-folder-row button,.add-item-row button,.dt-lock,.sel-bar button,.tl-attach-editor-btns button,.s-chip,#dash-filter-chips button,.toggle-btn,#mod-crono-start .toggle-btn,#mod-crono-stop .toggle-btn,input:not([type=checkbox]):not(.tl-dt-edit),select,textarea,#dark-toggle-btn{border-radius:6px!important;}
+input[type=checkbox]{width:14px!important;height:14px;}
+.tk-item{padding:5px 8px 5px 28px;margin-bottom:1px;}
+.day-folder{margin-bottom:6px;}
+.dt-row input{flex-basis:148px;}
+#panel-main{gap:12px!important;}
+.main{gap:12px;}
+.s-chip::before,#dash-filter-chips button::before,.badge::before,.turno-badge::before,.dash-status-pill::before{width:8px;height:8px;}
+.tl-inner,.ses-entry-inner{grid-template-columns:172px minmax(0,1fr);column-gap:40px;padding-left:14px;}
+.tl-card,.ses-entry-card,.ses-entry-card.type-critico{padding:10px 14px 8px 0;}
+.tl-card::after,.ses-entry-card::after{left:200px;}
+.tl-card::before,.ses-entry-card::before{left:195px;top:14px;height:10px;border-left-width:11px;}
+.tl-attach{margin:2px 0 0 226px;}
+.tl-meta,.ses-entry-meta{gap:2px 8px;}
+.tl-dt-edit{height:20px;}.tl-dt-edit[type=date]{width:72px!important;}
+.tl-dt-edit::-webkit-calendar-picker-indicator{top:4px;}
+.tl-attach-toggle{height:20px;}
+.tl-del,.ses-entry-del{top:8px;}
+.dash-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;}
+.dash-last-comment{min-height:36px;}
+.stat-label{margin-bottom:4px;}
+.bar-chart{gap:8px;}#ch-cat{gap:10px;}#ch-cat .bar-track{height:14px;}.bar-track{height:7px;}
+.duration-display{height:36px;min-height:0;font-size:20px;}
+.toggle-group{gap:5px;}
+tbody td{padding:6px 10px;}
+#ses-title-edit{height:28px!important;font-size:19px!important;}
+.gs-panel{top:46px;}
+.modal-close,.modal-overlay button[style*="position:absolute"]{top:12px!important;right:12px!important;}
+@media(max-width:1100px){.tl-inner,.ses-entry-inner{grid-template-columns:1fr;padding-left:36px;}.tl-card::before,.ses-entry-card::before{left:13px;}.tl-attach{margin-left:36px;}}
+@media(max-width:768px){.sidebar,.ses-sidebar{width:100%!important;}}
+</style>
 </head>
 <body>
 <!-- FOCUS MODE OVERLAY -->
 <div class="focus-overlay" id="focus-overlay">
   <div class="focus-topbar">
-    <i class="ti ti-timeline" style="color:#7c83d6;font-size:18px;"></i>
+    <i class="ti ti-timeline" style="color:var(--text);font-size:18px;"></i>
     <span>Modo Lectura —</span><span class="focus-tid" id="focus-tid"></span>
-    <button onclick="closeFocusMode()" style="margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:3px;padding:4px 10px;font-size:11px;font-weight:bold;cursor:pointer;">✕ Salir</button>
+    <button onclick="closeFocusMode()" style="margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;">✕ Salir</button>
   </div>
   <div class="focus-content" id="focus-content"></div>
 </div>
@@ -666,26 +1233,26 @@ tbody td{padding:10px 12px;vertical-align:middle}
 <div class="app">
 
 <!-- ══ UNIFIED LOGIN ══ -->
-<div id="suite-login" style="position:fixed;inset:0;background:#1a1a2e;z-index:2000;display:flex;align-items:center;justify-content:center;">
+<div id="suite-login" style="position:fixed;inset:0;background:var(--card);z-index:2000;display:flex;align-items:center;justify-content:center;">
   <div style="background:var(--card);border-radius:10px;padding:32px 36px;min-width:320px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,.4);">
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;">
-      <i class="ti ti-activity" style="font-size:26px;color:#3f51b5;"></i>
+      <i class="ti ti-activity" style="font-size:26px;color:var(--ink);"></i>
       <div style="text-align:left;">
-        <div style="font-size:17px;font-weight:bold;color:#1a1a2e;">NOC Suite</div>
+        <div style="font-size:17px;font-weight:600;color:var(--text);">NOC Suite</div>
       </div>
     </div>
     <input class="gen-input" id="suite-login-user" placeholder="Usuario" autocomplete="username" autofocus onkeydown="if(event.key==='Enter')suiteLogin()" style="text-align:left;">
-    <button onclick="suiteLogin()" style="background:#3f51b5;color:#fff;border:none;border-radius:4px;padding:9px;font-size:13px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+    <button onclick="suiteLogin()" style="background:var(--ink);color:var(--on-ink);border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
       <i class="ti ti-arrow-right"></i> Ingresar
     </button>
-    <div id="suite-login-err" style="font-size:12px;color:#c62828;display:none;">❌ Usuario no encontrado</div>
-    <div style="font-size:10px;color:#bdbdbd;margin-top:4px;">GMELENDEZ — NOC Suite V7.8</div>
+    <div id="suite-login-err" style="font-size:12px;color:var(--signal);display:none;">❌ Usuario no encontrado</div>
+    <div style="font-size:12px;color:var(--text3);margin-top:4px;">GMELENDEZ — NOC Suite V7.8</div>
   </div>
 </div>
 <!-- APP TAB BAR -->
 <div class="app-tabs">
-  <i class="ti ti-activity" style="color:#7c83d6;font-size:16px;margin:auto 6px auto 10px;"></i>
-  <span style="color:#fff;font-size:13px;font-weight:bold;margin-right:16px;">NOC Suite</span>
+  <i class="ti ti-activity" style="color:var(--text);font-size:16px;margin:auto 6px auto 10px;"></i>
+  <span style="color:#fff;font-size:13px;font-weight:600;margin-right:16px;">NOC Suite</span>
   <div class="app-tab active" id="tab-tracker" onclick="switchTab('tracker')">
     <i class="ti ti-timeline"></i> Ticket Tracker <span id="tab-tracker-stale" title="Tickets sin movimiento"></span>
   </div>
@@ -708,7 +1275,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <input type="text" class="gs-input" id="gs-input" placeholder="Buscar en toda la Suite..." oninput="gsSearch(this.value)" onfocus="gsSearch(this.value)" onkeydown="gsKeydown(event)" autocomplete="off">
       <button class="gs-clear" id="gs-clear" onclick="gsClear()" title="Limpiar"><i class="ti ti-x"></i></button>
     </div>
-    <button id="dark-toggle-btn" onclick="toggleDarkMode()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--text3);border-radius:3px;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:Arial,sans-serif;transition:background .15s;" title="Modo oscuro/claro">
+    <button id="dark-toggle-btn" onclick="toggleDarkMode()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--text3);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;transition:background .15s;" title="Modo oscuro/claro">
       <i class="ti ti-moon" id="dark-toggle-icon"></i> Oscuro
     </button>
   </div>
@@ -788,14 +1355,14 @@ tbody td{padding:10px 12px;vertical-align:middle}
 <!-- DASHBOARD VIEW -->
 <div class="dashboard" id="dashboard-view">
   <div class="dash-header">
-    <div class="dash-title"><i class="ti ti-layout-dashboard" style="color:#3f51b5;"></i> Vista de Turno</div>
+    <div class="dash-title"><i class="ti ti-layout-dashboard" style="color:var(--ink);"></i> Vista de Turno</div>
     <div class="dash-stats" id="dash-stats"></div>
     <button class="btn btn-gray" onclick="toggleDashboard()"><i class="ti ti-x"></i> Cerrar</button>
   </div>
   <div id="dash-filter-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-    <span style="font-size:11px;color:var(--text3);">Filtrar por estado:</span>
+    <span style="font-size:12px;color:var(--text3);">Filtrar por estado:</span>
     <div id="dash-filter-chips" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
-    <button class="btn btn-gray" style="font-size:11px;padding:3px 8px;" onclick="clearDashFilter()">Ver todos</button>
+    <button class="btn btn-gray" style="font-size:12px;padding:3px 8px;" onclick="clearDashFilter()">Ver todos</button>
     <select id="dash-session-filter" class="ses-select" onchange="renderDashboard()" style="margin-left:auto;width:auto;max-width:260px;" title="Filtrar por sesión"></select>
   </div>
   <div class="dash-grid" id="dash-grid"></div>
@@ -805,7 +1372,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
 <div class="main" id="main-panel">
 
   <!-- TURNO -->
-  <div id="panel-turno-modal" class="panel-card" style="border-color:#c5cae9;">
+  <div id="panel-turno-modal" class="panel-card" style="border-color:var(--line);">
     <h3 id="turno-modal-title">Iniciar turno</h3>
     <div id="turno-modal-body" style="display:flex;flex-direction:column;gap:8px;">
       <div class="field-row">
@@ -821,10 +1388,10 @@ tbody td{padding:10px 12px;vertical-align:middle}
       <div class="turno-info" id="turno-cierre-info"></div>
       <div class="field-row">
         <span class="field-label">Notas de handoff</span>
-        <textarea id="turno-handoff" style="min-height:48px;border:1px solid #bbb;border-radius:3px;padding:5px 7px;font-size:13px;font-family:Arial,sans-serif;outline:none;resize:vertical;" placeholder="Pendientes, observaciones para el siguiente turno..."></textarea>
+        <textarea id="turno-handoff" style="min-height:48px;border:1px solid var(--input-border);border-radius:8px;padding:5px 7px;font-size:13px;outline:none;resize:vertical;" placeholder="Pendientes, observaciones para el siguiente turno..."></textarea>
       </div>
-      <div style="font-size:11px;color:var(--text2);background:#fff9c4;border-radius:3px;padding:5px 8px;">
-        <i class="ti ti-bulb" style="color:#f57f17;"></i> <strong>Handoff automático:</strong> incluirá todos los tickets trabajados con último estado y resolución.
+      <div style="font-size:12px;color:var(--text2);background:var(--soft);border-radius:8px;padding:5px 8px;">
+        <i class="ti ti-bulb" style="color:var(--text3);"></i> <strong>Handoff automático:</strong> incluirá todos los tickets trabajados con último estado y resolución.
       </div>
       <div style="display:flex;gap:6px;">
         <button class="btn btn-orange" onclick="cerrarTurno()"><i class="ti ti-player-stop"></i> Cerrar turno y exportar</button>
@@ -836,14 +1403,14 @@ tbody td{padding:10px 12px;vertical-align:middle}
   <!-- SETTINGS -->
   <div id="panel-settings" class="panel-card">
     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:13px;font-weight:bold;color:#1a237e;"><i class="ti ti-settings"></i> Configuración</span>
-      <button class="btn btn-gray" onclick="toggleSettings()" style="padding:3px 8px;font-size:11px;"><i class="ti ti-x"></i> Cerrar</button>
+      <span style="font-size:13px;font-weight:600;color:var(--text);"><i class="ti ti-settings"></i> Configuración</span>
+      <button class="btn btn-gray" onclick="toggleSettings()" style="padding:3px 8px;font-size:12px;"><i class="ti ti-x"></i> Cerrar</button>
     </div>
     <hr class="divider">
     <div class="settings-section">
       <h4><i class="ti ti-clock-exclamation"></i> Aviso de tickets sin movimiento</h4>
       <label style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Avisar cuando un ticket activo pase
-        <input type="number" id="stale-h-input" min="0" step="0.5" onchange="setStaleHoras(this.value)" style="width:70px;border:1px solid var(--input-border);border-radius:3px;padding:4px 6px;font-size:12px;background:var(--input-bg);color:var(--text);"> horas sin comentarios nuevos (0 = sin aviso)</label>
+        <input type="number" id="stale-h-input" min="0" step="0.5" onchange="setStaleHoras(this.value)" style="width:70px;border:1px solid var(--input-border);border-radius:8px;padding:4px 6px;font-size:12px;background:var(--input-bg);color:var(--text);"> horas sin comentarios nuevos (0 = sin aviso)</label>
     </div>
     <hr class="divider">
     <div class="settings-section">
@@ -866,10 +1433,10 @@ tbody td{padding:10px 12px;vertical-align:middle}
   </div>
 
   <!-- HELP -->
-  <div id="panel-help" class="panel-card" style="border-color:#c5cae9;">
+  <div id="panel-help" class="panel-card" style="border-color:var(--line);">
     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:13px;font-weight:bold;color:#1a237e;"><i class="ti ti-keyboard"></i> Atajos de teclado</span>
-      <button class="btn btn-gray" onclick="toggleHelp()" style="padding:3px 8px;font-size:11px;"><i class="ti ti-x"></i></button>
+      <span style="font-size:13px;font-weight:600;color:var(--text);"><i class="ti ti-keyboard"></i> Atajos de teclado</span>
+      <button class="btn btn-gray" onclick="toggleHelp()" style="padding:3px 8px;font-size:12px;"><i class="ti ti-x"></i></button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:12px;">
       <div><span class="kbd">Ctrl+Enter</span> Agregar comentario</div>
@@ -889,31 +1456,31 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div class="ai-header">
       <i class="ti ti-sparkles"></i> Asistente IA
       <span class="ai-provider-badge" id="ai-active-badge"><i class="ti ti-robot"></i> Sin configurar</span>
-      <button class="btn btn-gray" onclick="toggleAI()" style="margin-left:auto;padding:2px 7px;font-size:11px;"><i class="ti ti-x"></i></button>
+      <button class="btn btn-gray" onclick="toggleAI()" style="margin-left:auto;padding:2px 7px;font-size:12px;"><i class="ti ti-x"></i></button>
     </div>
 
-    <div style="font-size:11px;color:#6a1b9a;background:#f3e5f5;border-radius:3px;padding:6px 8px;">
+    <div style="font-size:12px;color:var(--text2);background:var(--soft);border-radius:8px;padding:6px 8px;">
       <i class="ti ti-lock"></i> Tu API key se guarda solo en este navegador. Al usar el asistente, la key y el texto del ticket se envían al proveedor que elijas; las notas privadas no.
     </div>
 
     <!-- PROVIDER SELECTOR -->
     <div>
-      <div style="font-size:11px;font-weight:bold;color:#6a1b9a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Proveedor de IA</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Proveedor de IA</div>
       <div class="ai-provider-grid" id="ai-provider-grid">
         <div class="ai-provider-card selected" onclick="selectProvider('claude')" id="pv-claude">
-          <div class="pv-name"><i class="ti ti-brand-anthropic" style="font-size:14px;color:#d97706;"></i> Claude (Anthropic)</div>
+          <div class="pv-name"><i class="ti ti-brand-anthropic" style="font-size:14px;color:var(--text3);"></i> Claude (Anthropic)</div>
           <div class="pv-desc">Sonnet · Opus · Haiku</div>
         </div>
         <div class="ai-provider-card" onclick="selectProvider('openai')" id="pv-openai">
-          <div class="pv-name"><i class="ti ti-brand-openai" style="font-size:14px;color:#10a37f;"></i> ChatGPT (OpenAI)</div>
+          <div class="pv-name"><i class="ti ti-brand-openai" style="font-size:14px;color:var(--text3);"></i> ChatGPT (OpenAI)</div>
           <div class="pv-desc">GPT-6 Luna · GPT-5.6</div>
         </div>
         <div class="ai-provider-card" onclick="selectProvider('copilot')" id="pv-copilot">
-          <div class="pv-name"><i class="ti ti-brand-windows" style="font-size:14px;color:#0078d4;"></i> Microsoft Copilot</div>
+          <div class="pv-name"><i class="ti ti-brand-windows" style="font-size:14px;color:var(--text3);"></i> Microsoft Copilot</div>
           <div class="pv-desc">Azure OpenAI (tu recurso)</div>
         </div>
         <div class="ai-provider-card" onclick="selectProvider('custom')" id="pv-custom">
-          <div class="pv-name"><i class="ti ti-plug" style="font-size:14px;color:#7c3aed;"></i> Custom / Ollama</div>
+          <div class="pv-name"><i class="ti ti-plug" style="font-size:14px;color:var(--text3);"></i> Custom / Ollama</div>
           <div class="pv-desc">Cualquier API compatible</div>
         </div>
       </div>
@@ -925,7 +1492,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
         <label>API Key</label>
         <div style="display:flex;gap:4px;">
           <input type="password" id="ai-key-input" placeholder="sk-..." oninput="saveAiConfig()" style="flex:1;">
-          <button class="btn btn-ai" onclick="testApiKey()" style="white-space:nowrap;font-size:11px;padding:4px 8px;">Probar</button>
+          <button class="btn btn-ai" onclick="testApiKey()" style="white-space:nowrap;font-size:12px;padding:4px 8px;">Probar</button>
         </div>
       </div>
       <div class="ai-config-row">
@@ -953,7 +1520,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
     </div>
 
     <div id="ai-custom-row" style="display:none;">
-      <input type="text" id="ai-custom-input" placeholder="¿Qué quieres preguntarle a la IA sobre este ticket?" style="width:100%;border:1px solid #ce93d8;border-radius:3px;padding:5px 8px;font-size:13px;font-family:Arial,sans-serif;background:var(--card);outline:none;">
+      <input type="text" id="ai-custom-input" placeholder="¿Qué quieres preguntarle a la IA sobre este ticket?" style="width:100%;border:1px solid var(--input-border);border-radius:8px;padding:5px 8px;font-size:13px;background:var(--card);outline:none;">
     </div>
 
     <div class="ai-spinner" id="ai-spinner">
@@ -978,7 +1545,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div class="main-title" id="panel-title">Ticket</div>
 
     <div class="field-row">
-      <span class="field-label"><i class="ti ti-calendar" style="font-size:11px;"></i> Fecha y hora</span>
+      <span class="field-label"><i class="ti ti-calendar" style="font-size:12px;"></i> Fecha y hora</span>
       <div class="dt-row">
         <input type="date" id="tk-date">
         <input type="time" id="tk-time">
@@ -990,9 +1557,9 @@ tbody td{padding:10px 12px;vertical-align:middle}
 
     <div>
       <span class="field-label" style="display:flex;align-items:center;gap:4px;">
-        <i class="ti ti-drag-drop" style="font-size:11px;color:var(--text3);"></i>
+        <i class="ti ti-drag-drop" style="font-size:12px;color:var(--text3);"></i>
         Estado del comentario
-        <span style="font-size:10px;color:var(--text3);font-weight:normal;">(arrastra para reordenar)</span>
+        <span style="font-size:12px;color:var(--text3);font-weight:normal;">(arrastra para reordenar)</span>
       </span>
       <div class="status-chips" id="status-chips-row"></div>
     </div>
@@ -1000,7 +1567,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
         <span class="field-label" style="margin:0;">Plantillas rápidas</span>
-        <span id="smart-tpl-hint" style="font-size:10px;color:#00796b;display:none;"><i class="ti ti-sparkles"></i> sugerencias activas</span>
+        <span id="smart-tpl-hint" style="font-size:12px;color:var(--text3);display:none;"><i class="ti ti-sparkles"></i> sugerencias activas</span>
       </div>
       <div class="tpl-chips" id="tpl-chips-row"></div>
     </div>
@@ -1008,8 +1575,8 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
         <span class="field-label" style="margin:0;">Comentario</span>
-        <label style="font-size:11px;color:#6a1b9a;cursor:pointer;display:flex;align-items:center;gap:4px;">
-          <input type="checkbox" id="is-private-cb" style="accent-color:#8e24aa;"> <span class="private-badge"><i class="ti ti-eye-off" style="font-size:11px;"></i> Nota privada</span>
+        <label style="font-size:12px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="is-private-cb" style="accent-color:var(--text2);"> <span class="private-badge"><i class="ti ti-eye-off" style="font-size:12px;"></i> Nota privada</span>
         </label>
       </div>
       <div class="comment-wrap" style="position:relative;">
@@ -1019,7 +1586,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
           <i class="ti ti-arrow-up"></i>
         </button>
       </div>
-      <div id="private-note-hint" style="display:none;font-size:10px;color:#8e24aa;margin-top:3px;"><i class="ti ti-eye-off"></i> Esta nota solo aparecerá en tu bitácora personal, no en exportaciones para ServiceNow.</div>
+      <div id="private-note-hint" style="display:none;font-size:12px;color:var(--text2);margin-top:3px;"><i class="ti ti-eye-off"></i> Esta nota solo aparecerá en tu bitácora personal, no en exportaciones para ServiceNow.</div>
     </div>
 
     <div>
@@ -1048,8 +1615,8 @@ tbody td{padding:10px 12px;vertical-align:middle}
 
     <div class="hist-title">
       Histórico <span class="hist-count" id="hist-count"></span>
-      <label style="margin-left:auto;font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:normal;">
-        <input type="checkbox" id="show-private-cb" checked style="accent-color:#8e24aa;" onchange="renderTimeline()"> Mostrar notas privadas
+      <label style="margin-left:auto;font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:normal;">
+        <input type="checkbox" id="show-private-cb" checked style="accent-color:var(--text2);" onchange="renderTimeline()"> Mostrar notas privadas
       </label>
     </div>
     <div class="hist-search-wrap">
@@ -1066,18 +1633,18 @@ tbody td{padding:10px 12px;vertical-align:middle}
 <div class="modal-overlay" id="export-modal">
   <div class="modal-box" style="position:relative;">
     <button class="modal-close" onclick="closeExportModal()"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-file-export" style="color:#3f51b5;"></i> Exportar</h3>
-    <div id="export-scope-label" style="font-size:12px;color:var(--text2);background:var(--bg2);padding:5px 8px;border-radius:3px;"></div>
+    <h3><i class="ti ti-file-export" style="color:var(--ink);"></i> Exportar</h3>
+    <div id="export-scope-label" style="font-size:12px;color:var(--text2);background:var(--bg2);padding:5px 8px;border-radius:8px;"></div>
     <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;">
       <input type="checkbox" id="export-include-private"> Incluir notas privadas en la exportación
     </label>
     <div class="export-opts">
-      <div class="export-opt" onclick="doExport('txt')"><i class="ti ti-file-text" style="color:#607d8b;"></i><div class="export-opt-info"><div class="export-opt-title">Texto plano (.txt)</div><div class="export-opt-desc">Listo para pegar en ServiceNow</div></div></div>
-      <div class="export-opt" onclick="doExport('html')"><i class="ti ti-brand-html5" style="color:#e65100;"></i><div class="export-opt-info"><div class="export-opt-title">HTML visual (.html)</div><div class="export-opt-desc">Bitácora con colores y línea de tiempo</div></div></div>
-      <div class="export-opt" onclick="doExport('pdf')"><i class="ti ti-file-type-pdf" style="color:#c62828;"></i><div class="export-opt-info"><div class="export-opt-title">PDF (imprimir)</div><div class="export-opt-desc">Abre diálogo de impresión</div></div></div>
-      <div class="export-opt" onclick="doExport('clip')"><i class="ti ti-clipboard" style="color:#00796b;"></i><div class="export-opt-info"><div class="export-opt-title">Copiar al portapapeles</div><div class="export-opt-desc">Para pegar en cualquier campo</div></div></div>
-      <div class="export-opt" onclick="doExport('snow')" style="border-color:#00796b;"><i class="ti ti-brand-snowflake" style="color:#00796b;"></i><div class="export-opt-info"><div class="export-opt-title" style="color:#00796b;">ServiceNow — Work Notes</div><div class="export-opt-desc">Formato exacto SNOW: fecha, estado, notas separadas · Ctrl+V directo en el campo</div></div></div>
-      <div class="export-opt" onclick="doExport('md')"><i class="ti ti-brand-github" style="color:#333;font-size:20px;"></i><div class="export-opt-info"><div class="export-opt-title">Markdown (.md)</div><div class="export-opt-desc">Para Confluence, Notion, wikis, GitHub — tablas y formato</div></div></div>
+      <div class="export-opt" onclick="doExport('txt')"><i class="ti ti-file-text" style="color:var(--text3);"></i><div class="export-opt-info"><div class="export-opt-title">Texto plano (.txt)</div><div class="export-opt-desc">Listo para pegar en ServiceNow</div></div></div>
+      <div class="export-opt" onclick="doExport('html')"><i class="ti ti-brand-html5" style="color:var(--text3);"></i><div class="export-opt-info"><div class="export-opt-title">HTML visual (.html)</div><div class="export-opt-desc">Bitácora con colores y línea de tiempo</div></div></div>
+      <div class="export-opt" onclick="doExport('pdf')"><i class="ti ti-file-type-pdf" style="color:var(--signal);"></i><div class="export-opt-info"><div class="export-opt-title">PDF (imprimir)</div><div class="export-opt-desc">Abre diálogo de impresión</div></div></div>
+      <div class="export-opt" onclick="doExport('clip')"><i class="ti ti-clipboard" style="color:var(--text3);"></i><div class="export-opt-info"><div class="export-opt-title">Copiar al portapapeles</div><div class="export-opt-desc">Para pegar en cualquier campo</div></div></div>
+      <div class="export-opt" onclick="doExport('snow')" style="border-color:var(--text3);"><i class="ti ti-brand-snowflake" style="color:var(--text3);"></i><div class="export-opt-info"><div class="export-opt-title" style="color:var(--text3);">ServiceNow — Work Notes</div><div class="export-opt-desc">Formato exacto SNOW: fecha, estado, notas separadas · Ctrl+V directo en el campo</div></div></div>
+      <div class="export-opt" onclick="doExport('md')"><i class="ti ti-brand-github" style="color:var(--text3);font-size:20px;"></i><div class="export-opt-info"><div class="export-opt-title">Markdown (.md)</div><div class="export-opt-desc">Para Confluence, Notion, wikis, GitHub — tablas y formato</div></div></div>
     </div>
     <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;">
       <input type="checkbox" id="export-multi-cb" onchange="toggleMultiExport(this.checked)"> Seleccionar múltiples tickets
@@ -1089,7 +1656,7 @@ tbody td{padding:10px 12px;vertical-align:middle}
 <div class="modal-overlay" id="import-modal">
   <div class="modal-box" style="position:relative;min-width:460px;">
     <button class="modal-close" onclick="closeImportModal()"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-file-import" style="color:#00796b;"></i> Importar desde ServiceNow</h3>
+    <h3><i class="ti ti-file-import" style="color:var(--text3);"></i> Importar desde ServiceNow</h3>
     <div class="import-tabs">
       <div class="import-tab active" id="imp-tab-file" onclick="switchImportTab('file')"><i class="ti ti-upload"></i> Archivo CSV/JSON</div>
       <div class="import-tab" id="imp-tab-paste" onclick="switchImportTab('paste')"><i class="ti ti-clipboard"></i> Pegar texto/JSON</div>
@@ -1098,8 +1665,8 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div id="imp-file-tab">
       <div class="import-zone" id="imp-drop-zone" onclick="document.getElementById('imp-file-input').click()" ondragover="impDragOver(event)" ondragleave="impDragLeave(event)" ondrop="impDrop(event)">
         <i class="ti ti-cloud-upload"></i>
-        <div style="font-size:13px;font-weight:bold;color:var(--text2);margin-bottom:4px;">Arrastra tu archivo aquí o haz clic</div>
-        <div style="font-size:11px;">CSV o JSON exportado de ServiceNow</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:4px;">Arrastra tu archivo aquí o haz clic</div>
+        <div style="font-size:12px;">CSV o JSON exportado de ServiceNow</div>
       </div>
       <input type="file" id="imp-file-input" accept=".csv,.json" style="display:none;" onchange="handleImportFile(this.files[0])">
     </div>
@@ -1107,14 +1674,14 @@ tbody td{padding:10px 12px;vertical-align:middle}
     <div id="imp-paste-tab" style="display:none;">
       <textarea id="imp-paste-area" placeholder='Pega aquí el contenido CSV o JSON de ServiceNow...
 Ejemplos CSV: number,opened_at,state,short_description
-Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress","short_description":"Falla en red"}]' style="width:100%;min-height:100px;border:1px solid #bbb;border-radius:3px;padding:7px;font-size:12px;font-family:monospace;resize:vertical;outline:none;"></textarea>
+Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress","short_description":"Falla en red"}]' style="width:100%;min-height:100px;border:1px solid var(--input-border);border-radius:8px;padding:7px;font-size:12px;font-family:monospace;resize:vertical;outline:none;"></textarea>
       <button class="btn btn-teal" onclick="parseImportPaste()" style="margin-top:6px;"><i class="ti ti-search"></i> Analizar contenido</button>
     </div>
     <!-- PREVIEW -->
     <div id="imp-preview-section" style="display:none;flex-direction:column;gap:8px;">
-      <div style="font-size:12px;font-weight:bold;color:var(--text2);">Vista previa de datos detectados:</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);">Vista previa de datos detectados:</div>
       <div class="import-preview" id="imp-preview-text"></div>
-      <div style="font-size:12px;font-weight:bold;color:var(--text2);">Mapeo de columnas → campos del tracker:</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);">Mapeo de columnas → campos del tracker:</div>
       <div class="import-mapping" id="imp-mapping"></div>
       <div class="field-row">
         <span class="field-label">Ticket destino (ID en el tracker)</span>
@@ -1132,12 +1699,12 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <div class="modal-overlay" id="limpiar-modal">
   <div class="modal-box" style="position:relative;min-width:min(420px,92vw);">
     <button class="modal-close" onclick="closeLimpiar()"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-eraser" style="color:#c62828;"></i> Limpiar tickets cerrados</h3>
+    <h3><i class="ti ti-eraser" style="color:var(--signal);"></i> Limpiar tickets cerrados</h3>
     <label style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Borrar los cerrados o resueltos hace más de
-      <input type="number" id="limpiar-dias" min="0" step="1" value="30" oninput="renderLimpiar()" style="width:70px;border:1px solid var(--input-border);border-radius:3px;padding:4px 6px;font-size:12px;background:var(--input-bg);color:var(--text);"> días (0 = todos)</label>
+      <input type="number" id="limpiar-dias" min="0" step="1" value="30" oninput="renderLimpiar()" style="width:70px;border:1px solid var(--input-border);border-radius:8px;padding:4px 6px;font-size:12px;background:var(--input-bg);color:var(--text);"> días (0 = todos)</label>
     <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="limpiar-arch" style="width:auto;flex:none;" onchange="renderLimpiar()"> Incluir también los que solo están archivados</label>
-    <div id="limpiar-info" style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:3px;padding:8px 10px;line-height:1.6;max-height:180px;overflow-y:auto;overflow-wrap:anywhere;"></div>
-    <div style="font-size:11px;color:var(--text3);">Los tickets activos y las demás pestañas (Generador, Sesiones, OT, Reloj) no se tocan. Lo borrado no se puede recuperar sin un backup.</div>
+    <div id="limpiar-info" style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:8px;padding:8px 10px;line-height:1.6;max-height:180px;overflow-y:auto;overflow-wrap:anywhere;"></div>
+    <div style="font-size:12px;color:var(--text3);">Los tickets activos y las demás pestañas (Generador, Sesiones, OT, Reloj) no se tocan. Lo borrado no se puede recuperar sin un backup.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-red" id="limpiar-btn" onclick="limpiarTickets()"></button>
       <button class="btn btn-blue" onclick="doBackup()"><i class="ti ti-download"></i> Descargar backup antes</button>
@@ -1150,8 +1717,8 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <div class="modal-overlay" id="backup-modal">
   <div class="modal-box" style="position:relative;min-width:420px;">
     <button class="modal-close" onclick="closeBackupModal()"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-database" style="color:#3f51b5;"></i> Backup / Restore</h3>
-    <div style="font-size:12px;color:var(--text2);background:var(--sb-active);border-radius:3px;padding:8px 10px;line-height:1.6;border:1px solid var(--border2);">
+    <h3><i class="ti ti-database" style="color:var(--ink);"></i> Backup / Restore</h3>
+    <div style="font-size:12px;color:var(--text2);background:var(--sb-active);border-radius:8px;padding:8px 10px;line-height:1.6;border:1px solid var(--border2);">
       <b>Backup:</b> Descarga un JSON con todos tus tickets, sesiones, horas extra (OT), carpetas, configuración y estados.<br>
       <b>Restore:</b> Carga ese JSON para restaurar en otra computadora o recuperar datos.
     </div>
@@ -1160,15 +1727,15 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       <button class="btn btn-teal" onclick="document.getElementById('restore-file-input').click()"><i class="ti ti-upload"></i> Cargar backup</button>
       <input type="file" id="restore-file-input" accept=".json" style="display:none;" onchange="doRestore(this.files[0])">
     </div>
-    <div id="backup-status" style="font-size:12px;color:#2e7d32;display:none;background:#e8f5e9;border-radius:3px;padding:6px 10px;"></div>
+    <div id="backup-status" style="font-size:12px;color:var(--ok);display:none;background:var(--soft);border-radius:8px;padding:6px 10px;"></div>
     <div style="margin-top:4px;">
-      <div style="font-size:11px;font-weight:bold;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;">Estadísticas actuales</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;">Estadísticas actuales</div>
       <div id="backup-stats" style="font-size:12px;color:var(--text2);line-height:1.8;"></div>
     </div>
     <hr style="border:none;border-top:1px solid var(--border2);">
     <div>
-      <div style="font-size:11px;font-weight:bold;color:#c62828;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;"><i class="ti ti-alert-triangle"></i> Zona de peligro</div>
-      <button class="btn btn-red" onclick="clearAllData()" style="font-size:11px;"><i class="ti ti-trash"></i> Borrar todos los datos</button>
+      <div style="font-size:12px;font-weight:600;color:var(--signal);margin-bottom:5px;"><i class="ti ti-alert-triangle"></i> Zona de peligro</div>
+      <button class="btn btn-red" onclick="clearAllData()" style="font-size:12px;"><i class="ti ti-trash"></i> Borrar todos los datos</button>
     </div>
   </div>
 </div>
@@ -1178,9 +1745,9 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <!-- ══ TAB 2: GENERADOR DE CIERRE ══ -->
 <div class="tab-panel" id="panel-tab-generador">
 <div class="topbar">
-  <i class="ti ti-file-check" style="color:#a5d6a7;"></i> Generador de Cierre de Tickets
+  <i class="ti ti-file-check" style="color:var(--text3);"></i> Generador de Cierre de Tickets
   <div class="topbar-right">
-    <span id="gen-user-badge" style="font-size:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:3px 10px;"></span>
+    <span id="gen-user-badge" style="font-size:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:3px 10px;"></span>
     <button class="tb-btn amber" onclick="suiteLogout()"><i class="ti ti-logout"></i> Cerrar sesión</button>
   </div>
 </div>
@@ -1271,13 +1838,13 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 
 <!-- TOPBAR -->
 <div class="topbar" id="ses-topbar">
-  <i class="ti ti-notes" style="color:#ffd54f;"></i>
+  <i class="ti ti-notes" style="color:#fff;"></i>
   <span id="ses-topbar-title">Sesiones</span>
-  <span id="ses-crisis-badge" style="display:none;background:#c62828;color:#fff;font-size:11px;font-weight:bold;padding:3px 10px;border-radius:3px;margin-left:8px;">
+  <span id="ses-crisis-badge" style="display:none;background:var(--signal);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:8px;margin-left:8px;">
     &#x1F6A8; CRISIS ROOM &mdash; <span id="ses-crisis-timer">00:00:00</span>
   </span>
   <div class="topbar-right">
-    <button class="tb-btn" id="ses-crisis-btn" onclick="sesCrisisToggle()" style="background:#c62828;border-color:#c62828;">
+    <button class="tb-btn" id="ses-crisis-btn" onclick="sesCrisisToggle()" style="background:var(--signal);border-color:var(--signal);">
       <i class="ti ti-alert-triangle"></i> Crisis Room
     </button>
     <button class="tb-btn" onclick="sesOpenFocus()"><i class="ti ti-maximize"></i> Foco</button>
@@ -1291,9 +1858,9 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <!-- MODALS -->
 <div id="ses-focus-overlay" style="position:fixed;inset:0;background:var(--focus-bg);z-index:600;display:none;flex-direction:column;">
   <div class="focus-topbar">
-    <i class="ti ti-notes" style="color:#ffd54f;"></i>
-    <span id="ses-focus-title" style="color:#ffd54f;font-size:15px;margin-left:6px;"></span>
-    <button onclick="sesCloseFocus()" style="margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:3px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:Arial,sans-serif;">&#x2715; Salir</button>
+    <i class="ti ti-notes" style="color:#fff;"></i>
+    <span id="ses-focus-title" style="color:#fff;font-size:15px;margin-left:6px;"></span>
+    <button onclick="sesCloseFocus()" style="margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer;">&#x2715; Salir</button>
   </div>
   <div id="ses-focus-content" style="flex:1;overflow-y:auto;padding:24px 32px;max-width:900px;margin:0 auto;width:100%;"></div>
 </div>
@@ -1301,37 +1868,37 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <div id="ses-import-modal" class="modal-overlay">
   <div class="modal-box" style="min-width:480px;">
     <button class="modal-close" onclick="document.getElementById('ses-import-modal').className='modal-overlay'"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-file-import" style="color:#f57f17;"></i> Importar transcripci&#xF3;n</h3>
-    <div style="font-size:11px;color:var(--text2);background:var(--bg2);border-radius:3px;padding:7px 10px;line-height:1.6;border:1px solid var(--border2);"><b>Formatos:</b> texto plano, Teams/Zoom (.txt, .vtt), JSON de sesi&#xF3;n exportada.</div>
-    <div class="field-row"><span class="field-label">Destino</span><select id="ses-import-dest" style="width:100%;border:1px solid var(--input-border);border-radius:3px;padding:5px 7px;font-size:12px;background:var(--input-bg);color:var(--text);outline:none;font-family:Arial,sans-serif;"></select></div>
+    <h3><i class="ti ti-file-import" style="color:var(--text3);"></i> Importar transcripci&#xF3;n</h3>
+    <div style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:8px;padding:7px 10px;line-height:1.6;border:1px solid var(--border2);"><b>Formatos:</b> texto plano, Teams/Zoom (.txt, .vtt), JSON de sesi&#xF3;n exportada.</div>
+    <div class="field-row"><span class="field-label">Destino</span><select id="ses-import-dest" style="width:100%;border:1px solid var(--input-border);border-radius:8px;padding:5px 7px;font-size:12px;background:var(--input-bg);color:var(--text);outline:none;"></select></div>
     <div class="import-zone" id="ses-drop-zone" onclick="document.getElementById('ses-file-input').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="sesHandleDrop(event)">
       <i class="ti ti-cloud-upload" style="font-size:26px;display:block;margin-bottom:7px;opacity:.5;"></i>
-      <div style="font-size:13px;font-weight:bold;color:var(--text2);margin-bottom:3px;">Arrastra el archivo o haz clic</div>
-      <div style="font-size:11px;">.txt &middot; .vtt &middot; .json</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:3px;">Arrastra el archivo o haz clic</div>
+      <div style="font-size:12px;">.txt &middot; .vtt &middot; .json</div>
     </div>
     <input type="file" id="ses-file-input" accept=".txt,.vtt,.json" style="display:none;" onchange="sesHandleFile(this.files[0])">
     <div class="field-row"><span class="field-label">O pega el texto directamente</span>
-      <textarea id="ses-import-text" style="width:100%;min-height:90px;border:1px solid var(--input-border);border-radius:3px;padding:7px;font-size:12px;font-family:monospace;resize:vertical;outline:none;background:var(--input-bg);color:var(--text);" placeholder="Pega aqu&#xED; la transcripci&#xF3;n, acta o notas..."></textarea>
+      <textarea id="ses-import-text" style="width:100%;min-height:90px;border:1px solid var(--input-border);border-radius:8px;padding:7px;font-size:12px;font-family:monospace;resize:vertical;outline:none;background:var(--input-bg);color:var(--text);" placeholder="Pega aqu&#xED; la transcripci&#xF3;n, acta o notas..."></textarea>
     </div>
     <div style="display:flex;gap:6px;">
-      <button onclick="sesProcessImport()" style="background:#f57f17;color:#fff;border:none;border-radius:3px;padding:7px 14px;font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:Arial,sans-serif;"><i class="ti ti-wand"></i> Procesar</button>
+      <button onclick="sesProcessImport()" style="background:var(--ink);color:var(--on-ink);border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;"><i class="ti ti-wand"></i> Procesar</button>
       <button onclick="document.getElementById('ses-import-modal').className='modal-overlay'" class="btn btn-gray">Cancelar</button>
     </div>
-    <div id="ses-import-status" style="display:none;font-size:12px;padding:6px 9px;border-radius:3px;margin-top:4px;"></div>
+    <div id="ses-import-status" style="display:none;font-size:12px;padding:6px 9px;border-radius:8px;margin-top:4px;"></div>
   </div>
 </div>
 
 <div id="ses-export-modal" class="modal-overlay">
   <div class="modal-box">
     <button class="modal-close" onclick="document.getElementById('ses-export-modal').className='modal-overlay'"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-file-export" style="color:#4527a0;"></i> Exportar sesi&#xF3;n</h3>
-    <div id="ses-export-scope" style="font-size:12px;color:var(--text2);background:var(--bg2);padding:5px 8px;border-radius:3px;border:1px solid var(--border2);margin-bottom:4px;"></div>
+    <h3><i class="ti ti-file-export" style="color:var(--text3);"></i> Exportar sesi&#xF3;n</h3>
+    <div id="ses-export-scope" style="font-size:12px;color:var(--text2);background:var(--bg2);padding:5px 8px;border-radius:8px;border:1px solid var(--border2);margin-bottom:4px;"></div>
     <div class="export-opts">
-      <div class="export-opt" onclick="sesDoExport('txt')"><i class="ti ti-file-text" style="font-size:20px;color:#607d8b;"></i><div><div class="export-opt-title">Texto plano (.txt)</div><div class="export-opt-desc">Acta cronol&#xF3;gica con acciones y decisiones</div></div></div>
-      <div class="export-opt" onclick="sesDoExport('html')"><i class="ti ti-brand-html5" style="font-size:20px;color:#e65100;"></i><div><div class="export-opt-title">HTML visual</div><div class="export-opt-desc">Con l&#xED;nea de tiempo y participantes</div></div></div>
-      <div class="export-opt" onclick="sesDoExport('snow')"><i class="ti ti-brand-snowflake" style="font-size:20px;color:#00796b;"></i><div><div class="export-opt-title">ServiceNow Work Notes</div><div class="export-opt-desc">Formato para pegar en SNOW</div></div></div>
-      <div class="export-opt" onclick="sesDoExport('clip')"><i class="ti ti-clipboard" style="font-size:20px;color:#3f51b5;"></i><div><div class="export-opt-title">Copiar al portapapeles</div><div class="export-opt-desc">Solo l&#xED;neas cronol&#xF3;gicas</div></div></div>
-      <div class="export-opt" onclick="sesDoExport('md')"><i class="ti ti-brand-github" style="font-size:20px;color:#333;"></i><div><div class="export-opt-title">Markdown (.md)</div><div class="export-opt-desc">Para Confluence, Notion, wikis</div></div></div>
+      <div class="export-opt" onclick="sesDoExport('txt')"><i class="ti ti-file-text" style="font-size:20px;color:var(--text3);"></i><div><div class="export-opt-title">Texto plano (.txt)</div><div class="export-opt-desc">Acta cronol&#xF3;gica con acciones y decisiones</div></div></div>
+      <div class="export-opt" onclick="sesDoExport('html')"><i class="ti ti-brand-html5" style="font-size:20px;color:var(--text3);"></i><div><div class="export-opt-title">HTML visual</div><div class="export-opt-desc">Con l&#xED;nea de tiempo y participantes</div></div></div>
+      <div class="export-opt" onclick="sesDoExport('snow')"><i class="ti ti-brand-snowflake" style="font-size:20px;color:var(--text3);"></i><div><div class="export-opt-title">ServiceNow Work Notes</div><div class="export-opt-desc">Formato para pegar en SNOW</div></div></div>
+      <div class="export-opt" onclick="sesDoExport('clip')"><i class="ti ti-clipboard" style="font-size:20px;color:var(--ink);"></i><div><div class="export-opt-title">Copiar al portapapeles</div><div class="export-opt-desc">Solo l&#xED;neas cronol&#xF3;gicas</div></div></div>
+      <div class="export-opt" onclick="sesDoExport('md')"><i class="ti ti-brand-github" style="font-size:20px;color:var(--text3);"></i><div><div class="export-opt-title">Markdown (.md)</div><div class="export-opt-desc">Para Confluence, Notion, wikis</div></div></div>
     </div>
   </div>
 </div>
@@ -1339,11 +1906,11 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <div id="ses-ai-modal" class="modal-overlay">
   <div class="modal-box" style="min-width:520px;max-width:700px;">
     <button class="modal-close" onclick="document.getElementById('ses-ai-modal').className='modal-overlay'"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-sparkles" style="color:#6a1b9a;"></i> Resumen Ejecutivo IA</h3>
-    <div style="font-size:11px;color:var(--text2);background:var(--bg2);border-radius:3px;padding:7px 10px;line-height:1.5;border:1px solid var(--border2);">Genera un acta ejecutiva a partir de todas las notas, decisiones, acciones y tickets relacionados.<br>Si no tienes API configurada, usa <b>"Copiar prompt"</b> para pegar en Claude.ai, ChatGPT u otro chat.</div>
+    <h3><i class="ti ti-sparkles" style="color:var(--text2);"></i> Resumen Ejecutivo IA</h3>
+    <div style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:8px;padding:7px 10px;line-height:1.5;border:1px solid var(--border2);">Genera un acta ejecutiva a partir de todas las notas, decisiones, acciones y tickets relacionados.<br>Si no tienes API configurada, usa <b>"Copiar prompt"</b> para pegar en Claude.ai, ChatGPT u otro chat.</div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span class="field-label" style="margin:0;">Formato:</span>
-      <select id="ses-ai-format" style="border:1px solid var(--input-border);border-radius:3px;padding:4px 8px;font-size:12px;background:var(--input-bg);color:var(--text);outline:none;font-family:Arial,sans-serif;">
+      <select id="ses-ai-format" style="border:1px solid var(--input-border);border-radius:8px;padding:4px 8px;font-size:12px;background:var(--input-bg);color:var(--text);outline:none;">
         <option value="ejecutivo">Resumen ejecutivo</option>
         <option value="cliente">Para cliente</option>
         <option value="snow">Para ServiceNow</option>
@@ -1355,12 +1922,12 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       <button onclick="sesAiSummarize()" class="btn btn-ai"><i class="ti ti-sparkles"></i> Generar con IA (API)</button>
       <button onclick="sesAiCopyPrompt()" class="btn btn-purple"><i class="ti ti-copy"></i> Copiar prompt para ChatGPT/Claude</button>
     </div>
-    <div id="ses-ai-spinner" style="display:none;align-items:center;gap:8px;font-size:12px;color:#ce93d8;"><i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Procesando...</div>
-    <div id="ses-ai-response" style="display:none;background:var(--input-bg);border:1px solid var(--border2);border-radius:4px;padding:10px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:320px;overflow-y:auto;color:var(--text);font-family:Arial,sans-serif;"></div>
+    <div id="ses-ai-spinner" style="display:none;align-items:center;gap:8px;font-size:12px;color:var(--input-border);"><i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Procesando...</div>
+    <div id="ses-ai-response" style="display:none;background:var(--input-bg);border:1px solid var(--border2);border-radius:8px;padding:10px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:320px;overflow-y:auto;color:var(--text);"></div>
     <div id="ses-ai-resp-btns" style="display:none;gap:6px;"><button onclick="navigator.clipboard.writeText(document.getElementById('ses-ai-response').textContent)" class="btn btn-gray"><i class="ti ti-copy"></i> Copiar respuesta</button></div>
     <div id="ses-ai-prompt-area" style="display:none;flex-direction:column;gap:6px;">
-      <div style="font-size:11px;color:var(--text2);font-weight:bold;">Prompt generado &mdash; pega en tu IA preferida:</div>
-      <textarea id="ses-ai-prompt-text" style="width:100%;min-height:120px;border:1px solid var(--border2);border-radius:3px;padding:7px;font-size:11px;font-family:monospace;resize:vertical;outline:none;background:var(--bg2);color:var(--text);" readonly></textarea>
+      <div style="font-size:12px;color:var(--text2);font-weight:600;">Prompt generado &mdash; pega en tu IA preferida:</div>
+      <textarea id="ses-ai-prompt-text" style="width:100%;min-height:120px;border:1px solid var(--border2);border-radius:8px;padding:7px;font-size:12px;font-family:monospace;resize:vertical;outline:none;background:var(--bg2);color:var(--text);" readonly></textarea>
       <button onclick="navigator.clipboard.writeText(document.getElementById('ses-ai-prompt-text').value)" class="btn btn-purple"><i class="ti ti-copy"></i> Copiar prompt</button>
     </div>
   </div>
@@ -1369,7 +1936,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 <div id="ses-participants-modal" class="modal-overlay">
   <div class="modal-box" style="min-width:480px;">
     <button class="modal-close" onclick="document.getElementById('ses-participants-modal').className='modal-overlay'"><i class="ti ti-x"></i></button>
-    <h3><i class="ti ti-users" style="color:#3f51b5;"></i> Participantes de la sesi&#xF3;n</h3>
+    <h3><i class="ti ti-users" style="color:var(--ink);"></i> Participantes de la sesi&#xF3;n</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
       <div class="field-row"><span class="field-label">Nombre</span><input class="ses-input" id="par-nombre" placeholder="Nombre completo"></div>
       <div class="field-row"><span class="field-label">Rol</span><input class="ses-input" id="par-rol" placeholder="NOC L2, Manager..."></div>
@@ -1382,14 +1949,14 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
 </div>
 
 <div id="ses-crisis-close-modal" class="modal-overlay">
-  <div class="modal-box" style="min-width:460px;border:2px solid #c62828;">
-    <h3 style="color:#c62828;"><i class="ti ti-alert-triangle"></i> Cerrar Crisis Room</h3>
-    <div id="ses-crisis-summary" style="background:var(--bg2);border-radius:3px;padding:8px 10px;font-size:12px;line-height:1.8;border:1px solid var(--border2);"></div>
+  <div class="modal-box" style="min-width:460px;border:2px solid var(--signal);">
+    <h3 style="color:var(--signal);"><i class="ti ti-alert-triangle"></i> Cerrar Crisis Room</h3>
+    <div id="ses-crisis-summary" style="background:var(--bg2);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.8;border:1px solid var(--border2);"></div>
     <div class="field-row"><span class="field-label">Resoluci&#xF3;n final</span>
-      <textarea id="ses-crisis-resolution" style="width:100%;min-height:60px;border:1px solid var(--input-border);border-radius:3px;padding:6px 8px;font-size:13px;font-family:Arial,sans-serif;resize:vertical;outline:none;background:var(--input-bg);color:var(--text);" placeholder="Describe la resoluci&#xF3;n final, causa ra&#xED;z y acciones tomadas..."></textarea>
+      <textarea id="ses-crisis-resolution" style="width:100%;min-height:60px;border:1px solid var(--input-border);border-radius:8px;padding:6px 8px;font-size:13px;resize:vertical;outline:none;background:var(--input-bg);color:var(--text);" placeholder="Describe la resoluci&#xF3;n final, causa ra&#xED;z y acciones tomadas..."></textarea>
     </div>
     <div style="display:flex;gap:6px;">
-      <button onclick="sesCrisisClose()" style="background:#c62828;color:#fff;border:none;border-radius:3px;padding:7px 14px;font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:Arial,sans-serif;"><i class="ti ti-player-stop"></i> Cerrar y exportar handoff</button>
+      <button onclick="sesCrisisClose()" style="background:var(--signal);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;"><i class="ti ti-player-stop"></i> Cerrar y exportar handoff</button>
       <button onclick="document.getElementById('ses-crisis-close-modal').className='modal-overlay'" class="btn btn-gray">Cancelar</button>
     </div>
   </div>
@@ -1404,10 +1971,10 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       <input class="ses-input" id="ses-search" placeholder="&#x1F50D; Buscar sesi&#xF3;n..." style="width:100%;" oninput="sesRenderList()">
       <div style="display:flex;gap:4px;margin-top:5px;">
         <input class="ses-input" id="ses-new-title" placeholder="Nueva sesi&#xF3;n..." style="flex:1;min-width:0;">
-        <button onclick="sesCreate()" style="background:#3f51b5;color:#fff;border:none;border-radius:3px;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;font-family:Arial,sans-serif;">+ Nueva</button>
+        <button onclick="sesCreate()" style="background:var(--ink);color:var(--on-ink);border:none;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">+ Nueva</button>
       </div>
       <div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border3);">
-        <div style="font-size:10px;font-weight:bold;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Plantillas</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:4px;">Plantillas</div>
         <div style="display:flex;flex-wrap:wrap;gap:3px;">
           <button onclick="sesCreateFromTemplate('reunion')" class="ses-tpl-btn">&#x1F4C5; Reuni&#xF3;n</button>
           <button onclick="sesCreateFromTemplate('incidente')" class="ses-tpl-btn">&#x1F6A8; Incidente</button>
@@ -1434,7 +2001,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       <!-- Header -->
       <div id="ses-header" style="background:var(--card);border-bottom:1px solid var(--border2);padding:8px 14px;flex-shrink:0;">
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-          <input type="text" id="ses-title-edit" class="ses-input" style="font-size:15px;font-weight:bold;border:none;background:transparent;flex:1;min-width:140px;padding:2px 0;" oninput="sesUpdateTitle()" placeholder="T&#xED;tulo...">
+          <input type="text" id="ses-title-edit" class="ses-input" style="font-size:15px;font-weight:600;border:none;background:transparent;flex:1;min-width:140px;padding:2px 0;" oninput="sesUpdateTitle()" placeholder="T&#xED;tulo...">
           <select id="ses-tag-select" class="ses-select" onchange="sesUpdateMeta()">
             <option value="">&#x1F4CC; Sin tipo</option>
             <option value="reunion">&#x1F4C5; Reuni&#xF3;n</option>
@@ -1443,20 +2010,20 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
             <option value="otro">&#x1F4CC; Otro</option>
           </select>
           <input type="date" id="ses-date" class="ses-select" onchange="sesUpdateMeta()">
-          <button onclick="sesOpenParticipants()" class="btn btn-gray" style="font-size:11px;padding:4px 9px;">
+          <button onclick="sesOpenParticipants()" class="btn btn-gray" style="font-size:12px;padding:4px 9px;">
             <i class="ti ti-users"></i> <span id="ses-part-count">Participantes</span>
           </button>
           <div style="position:relative;">
-            <button onclick="sesToggleTicketLink()" id="ses-link-btn" class="btn btn-slate" style="font-size:11px;padding:4px 9px;">
+            <button onclick="sesToggleTicketLink()" id="ses-link-btn" class="btn btn-slate" style="font-size:12px;padding:4px 9px;">
               <i class="ti ti-link"></i> <span id="ses-link-count">Tickets</span>
             </button>
-            <div id="ses-ticket-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--card);border:1px solid var(--border2);border-radius:4px;min-width:220px;z-index:200;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:10px;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto;">
-              <div style="font-size:11px;font-weight:bold;color:var(--text2);margin-bottom:4px;">Tickets del Tracker</div>
+            <div id="ses-ticket-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--card);border:1px solid var(--border2);border-radius:8px;min-width:220px;z-index:200;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:10px;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto;">
+              <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px;">Tickets del Tracker</div>
               <div id="ses-ticket-link-list"></div>
-              <div style="font-size:10px;color:var(--text3);margin-top:4px;padding-top:4px;border-top:1px solid var(--border3);">Clic en ID para abrir ticket</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:4px;padding-top:4px;border-top:1px solid var(--border3);">Clic en ID para abrir ticket</div>
             </div>
           </div>
-          <button onclick="sesDeleteSession()" class="btn btn-red" style="padding:4px 8px;font-size:11px;"><i class="ti ti-trash"></i></button>
+          <button onclick="sesDeleteSession()" class="btn btn-red" style="padding:4px 8px;font-size:12px;"><i class="ti ti-trash"></i></button>
         </div>
         <div id="ses-part-badges" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-height:0;"></div>
         <div id="ses-linked-badges" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;min-height:0;"></div>
@@ -1467,7 +2034,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px;">
           <input type="date" id="ses-entry-date" class="ses-input" style="width:auto;">
           <input type="time" id="ses-entry-time" class="ses-input" style="width:auto;">
-          <button class="dt-lock" id="ses-time-lock" onclick="sesToggleTimeLock()" style="font-size:11px;padding:3px 7px;"><i class="ti ti-lock-open" id="ses-lock-icon"></i> Auto</button>
+          <button class="dt-lock" id="ses-time-lock" onclick="sesToggleTimeLock()" style="font-size:12px;padding:3px 7px;"><i class="ti ti-lock-open" id="ses-lock-icon"></i> Auto</button>
           <select id="ses-entry-type" class="ses-select">
             <option value="nota">&#x1F4DD; Nota</option>
             <option value="accion">&#x2705; Acci&#xF3;n</option>
@@ -1481,14 +2048,14 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
             <option value="">&#x1F464; Participante...</option>
           </select>
           <input type="text" id="ses-entry-speaker" class="ses-input" placeholder="O escribe..." style="width:100px;">
-          <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;white-space:nowrap;">
-            <input type="checkbox" id="ses-push-ticket" style="accent-color:#3f51b5;"> Empujar a tickets
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);cursor:pointer;white-space:nowrap;">
+            <input type="checkbox" id="ses-push-ticket" style="accent-color:var(--ink);"> Empujar a tickets
           </label>
         </div>
         <div style="position:relative;">
           <textarea id="ses-entry-text" class="ses-textarea" placeholder="Escribe la nota... (Ctrl+Enter para agregar)" oninput="sesHandleMention(this)"></textarea>
           <button onclick="sesAddEntry()" class="btn-send" title="Ctrl+Enter"><i class="ti ti-arrow-up"></i></button>
-          <div id="ses-mention-box" style="position:absolute;left:0;bottom:calc(100%+2px);background:var(--card);border:1px solid var(--border2);border-radius:4px;min-width:180px;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.15);display:none;"></div>
+          <div id="ses-mention-box" style="position:absolute;left:0;bottom:calc(100%+2px);background:var(--card);border:1px solid var(--border2);border-radius:8px;min-width:180px;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.15);display:none;"></div>
         </div>
         <div id="ses-quick-chips" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;"></div>
       </div>
@@ -1497,7 +2064,7 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
       <div style="background:var(--bg2);padding:5px 14px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:8px;flex-shrink:0;">
         <i class="ti ti-search" style="color:var(--text3);font-size:13px;"></i>
         <input type="text" id="ses-hist-search" class="ses-input" style="flex:1;border:none;background:transparent;padding:2px 0;font-size:12px;" placeholder="Buscar en la sesi&#xF3;n..." oninput="sesRenderTimeline()">
-        <span id="ses-hist-count" style="font-size:11px;color:var(--text3);white-space:nowrap;"></span>
+        <span id="ses-hist-count" style="font-size:12px;color:var(--text3);white-space:nowrap;"></span>
         <select id="ses-filter-type" class="ses-select" onchange="sesRenderTimeline()">
           <option value="">Todos</option>
           <option value="nota">Notas</option>
@@ -1507,24 +2074,24 @@ Ejemplo JSON: [{"number":"INC001","opened_at":"2026-05-10","state":"In Progress"
           <option value="riesgo">Riesgos</option>
           <option value="critico">Cr&#xED;ticos</option>
         </select>
-        <span id="ses-entry-count" style="font-size:11px;color:var(--text3);white-space:nowrap;"></span>
+        <span id="ses-entry-count" style="font-size:12px;color:var(--text3);white-space:nowrap;"></span>
       </div>
 
       <!-- Timeline -->
       <div id="ses-timeline-wrap" style="flex:1;overflow-y:auto;padding:12px 14px;background:var(--bg2);">
         <div id="ses-timeline" style="position:relative;padding-left:20px;">
-          <div id="ses-tl-ruler" style="position:absolute;left:6px;top:5px;bottom:5px;width:2px;background:var(--tl-line);border-radius:2px;display:none;"></div>
+          <div id="ses-tl-ruler" style="position:absolute;left:6px;top:5px;bottom:5px;width:2px;background:var(--tl-line);border-radius:8px;display:none;"></div>
         </div>
       </div>
 
       <!-- Stats bar -->
-      <div id="ses-stat-bar" style="background:var(--card);border-top:1px solid var(--border2);padding:5px 14px;font-size:11px;color:var(--text2);flex-shrink:0;display:none;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span><b style="color:#2e7d32;">&#x2705; Acciones:</b> <span id="ses-actions-count">0</span></span>
-        <span><b style="color:#c62828;">&#x26A0;&#xFE0F; Riesgos:</b> <span id="ses-risks-count">0</span></span>
-        <span><b style="color:#1565c0;">&#x26A1; Decisiones:</b> <span id="ses-decisions-count">0</span></span>
-        <span><b style="color:#c62828;">&#x1F534; Cr&#xED;ticos:</b> <span id="ses-critical-count">0</span></span>
+      <div id="ses-stat-bar" style="background:var(--card);border-top:1px solid var(--border2);padding:5px 14px;font-size:12px;color:var(--text2);flex-shrink:0;display:none;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span><b style="color:var(--ok);">&#x2705; Acciones:</b> <span id="ses-actions-count">0</span></span>
+        <span><b style="color:var(--signal);">&#x26A0;&#xFE0F; Riesgos:</b> <span id="ses-risks-count">0</span></span>
+        <span><b style="color:var(--text2);">&#x26A1; Decisiones:</b> <span id="ses-decisions-count">0</span></span>
+        <span><b style="color:var(--signal);">&#x1F534; Cr&#xED;ticos:</b> <span id="ses-critical-count">0</span></span>
         <span style="color:var(--text3);">&#x1F4AC; Total: <span id="ses-total-count">0</span></span>
-        <span id="ses-crisis-elapsed" style="display:none;color:#c62828;font-weight:bold;margin-left:auto;">&#x23F1; <span id="ses-crisis-elapsed-val">00:00</span></span>
+        <span id="ses-crisis-elapsed" style="display:none;color:var(--signal);font-weight:600;margin-left:auto;">&#x23F1; <span id="ses-crisis-elapsed-val">00:00</span></span>
       </div>
 
     </div><!-- /ses-panel -->
@@ -1805,7 +2372,7 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
 <div style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
 
   <!-- OT sub-tabs (same visual style as suite app-tabs) -->
-  <div style="background:var(--tabs);border-bottom:2px solid #1e2240;padding:0 10px;display:flex;align-items:center;gap:0;flex-shrink:0;">
+  <div style="background:var(--tabs);border-bottom:2px solid var(--line);padding:0 10px;display:flex;align-items:center;gap:0;flex-shrink:0;">
     <div class="ot-nav-btn" onclick="otNav('nuevo',this)"
       style="padding:10px 18px;font-size:12px;font-weight:bold;color:#fff;cursor:pointer;border-bottom:2px solid #7c83d6;margin-bottom:-2px;display:flex;align-items:center;gap:6px;transition:color .15s,border-color .15s;user-select:none;">
       <i class="ti ti-plus"></i> Nuevo Registro
@@ -1819,17 +2386,17 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
       <i class="ti ti-chart-bar"></i> Dashboard
     </div>
     <div style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-right:4px;">
-      <div id="ot-crono-badge" style="display:none;align-items:center;gap:8px;background:rgba(198,40,40,.2);border:1px solid rgba(198,40,40,.5);border-radius:6px;padding:5px 12px;">
-        <span style="color:#f85149;font-size:11px;font-weight:700;">⏱ OT ACTIVO</span>
-        <span id="ot-crono-display" style="font-family:monospace;font-size:14px;font-weight:700;color:#fff;min-width:64px;">00:00:00</span>
-        <button onclick="otCronoStop()" style="background:#c62828;border:none;color:#fff;border-radius:4px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;">
+      <div id="ot-crono-badge" style="display:none;align-items:center;gap:8px;background:rgba(198,40,40,.2);border:1px solid rgba(198,40,40,.5);border-radius:8px;padding:5px 12px;">
+        <span style="color:#f85149;font-size:12px;font-weight:600;">⏱ OT ACTIVO</span>
+        <span id="ot-crono-display" style="font-family:monospace;font-size:14px;font-weight:600;color:#fff;min-width:64px;">00:00:00</span>
+        <button onclick="otCronoStop()" style="background:var(--signal);border:none;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;">
           ⏹ Cerrar OT
         </button>
       </div>
-      <button id="ot-crono-start-btn" onclick="otCronoOpen()" style="background:rgba(46,125,80,.2);border:1px solid rgba(46,125,80,.5);color:#3fb950;border-radius:6px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;">
+      <button id="ot-crono-start-btn" onclick="otCronoOpen()" style="background:rgba(46,125,80,.2);border:1px solid rgba(46,125,80,.5);color:var(--text);border-radius:8px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;">
         <i class="ti ti-player-play"></i> Iniciar OT
       </button>
-      <button onclick="otOpenExport()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#9ea8cc;border-radius:3px;padding:5px 12px;font-size:11px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:inherit;">
+      <button onclick="otOpenExport()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--text2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:inherit;">
         <i class="ti ti-download"></i> Exportar
       </button>
     </div>
@@ -2204,14 +2771,14 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
 
 <!-- MODAL INICIAR OT -->
 <div class="modal-overlay" id="mod-crono-start" style="z-index:9999">
-  <div style="background:#1a1a2e;border:1px solid #2a3050;border-radius:12px;width:90%;max-width:460px;padding:24px;position:relative;max-height:90vh;overflow-y:auto;">
-    <button onclick="otCloseModal('mod-crono-start')" style="position:absolute;top:12px;right:12px;background:transparent;border:none;color:#9ea8cc;font-size:20px;cursor:pointer;line-height:1;">✕</button>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3fb950;margin-bottom:12px;">⏱ Iniciar Registro de Hora Extra</div>
-    <p style="font-size:12px;color:#9ea8cc;margin-bottom:16px;">Completa lo esencial para arrancar. Al detener el cronómetro podrás llenar el resto.</p>
+  <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;width:90%;max-width:460px;padding:24px;position:relative;max-height:90vh;overflow-y:auto;">
+    <button onclick="otCloseModal('mod-crono-start')" style="position:absolute;top:12px;right:12px;background:transparent;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;">✕</button>
+    <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px;">⏱ Iniciar Registro de Hora Extra</div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:16px;">Completa lo esencial para arrancar. Al detener el cronómetro podrás llenar el resto.</p>
 
     <div style="display:flex;flex-direction:column;gap:12px;">
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Canal de Entrada <span style="color:#f78166">*</span></div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Canal de Entrada <span style="color:var(--signal)">*</span></div>
         <div id="crono-tg-canal" class="toggle-group">
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-canal','sel-blue')">📞 Llamada</button>
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-canal','sel-blue')">💬 Mensaje</button>
@@ -2220,8 +2787,8 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
         </div>
       </div>
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Quién Contactó <span style="color:#f78166">*</span></div>
-        <select id="crono-contacto-sel" onchange="otCronoContactChange()" style="background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:7px 10px;width:100%;font-size:13px;">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Quién Contactó <span style="color:var(--signal)">*</span></div>
+        <select id="crono-contacto-sel" onchange="otCronoContactChange()" style="background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:7px 10px;width:100%;font-size:13px;">
           <option value="">— Seleccionar —</option>
           <optgroup label="L1">
             <option value="Luis Melara|L1">Luis Melara — L1</option>
@@ -2248,11 +2815,11 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
           <option value="__manual__">✏ Ingresar manualmente…</option>
         </select>
         <div id="crono-manual-wrap" style="display:none;margin-top:6px;">
-          <input type="text" id="crono-manual" placeholder="Nombre — Cargo" style="background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:7px 10px;width:100%;font-size:13px;">
+          <input type="text" id="crono-manual" placeholder="Nombre — Cargo" style="background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:7px 10px;width:100%;font-size:13px;">
         </div>
       </div>
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Categoría <span style="color:#f78166">*</span></div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Categoría <span style="color:var(--signal)">*</span></div>
         <div id="crono-tg-cat" class="toggle-group">
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-cat','sel-blue')">Firewall</button>
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-cat','sel-blue')">VERSA</button>
@@ -2265,9 +2832,9 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid #2a3050;">
-      <button onclick="otCloseModal('mod-crono-start')" style="background:transparent;border:1px solid #30363d;color:#9ea8cc;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">Cancelar</button>
-      <button onclick="otCronoConfirmStart()" style="background:#3fb950;border:none;color:#000;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);">
+      <button onclick="otCloseModal('mod-crono-start')" style="background:transparent;border:1px solid var(--input-border);color:var(--text2);border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">Cancelar</button>
+      <button onclick="otCronoConfirmStart()" style="background:var(--ink);border:none;color:var(--on-ink);border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
         <i class="ti ti-player-play"></i> Arrancar cronómetro
       </button>
     </div>
@@ -2276,18 +2843,18 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
 
 <!-- MODAL CERRAR OT -->
 <div class="modal-overlay" id="mod-crono-stop" style="z-index:9999">
-  <div style="background:#1a1a2e;border:1px solid #2a3050;border-radius:12px;width:90%;max-width:640px;padding:24px;position:relative;max-height:90vh;overflow-y:auto;">
-    <button onclick="otCronoCancelStop()" style="position:absolute;top:12px;right:12px;background:transparent;border:none;color:#9ea8cc;font-size:20px;cursor:pointer;line-height:1;">✕</button>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f78166;margin-bottom:4px;">⏹ Cerrar Registro OT</div>
-    <p id="crono-stop-summary" style="font-size:12px;color:#9ea8cc;margin-bottom:16px;font-family:monospace;"></p>
+  <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;width:90%;max-width:640px;padding:24px;position:relative;max-height:90vh;overflow-y:auto;">
+    <button onclick="otCronoCancelStop()" style="position:absolute;top:12px;right:12px;background:transparent;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;">✕</button>
+    <div style="font-size:12px;font-weight:600;color:var(--signal);margin-bottom:4px;">⏹ Cerrar Registro OT</div>
+    <p id="crono-stop-summary" style="font-size:12px;color:var(--text2);margin-bottom:16px;font-family:monospace;"></p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Número de Ticket</div>
-        <input type="text" id="crono-ticket" placeholder="INC-0000 / REQ-0000" style="background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:7px 10px;width:100%;font-size:13px;font-family:monospace;">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Número de Ticket</div>
+        <input type="text" id="crono-ticket" placeholder="INC-0000 / REQ-0000" style="background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:7px 10px;width:100%;font-size:13px;font-family:monospace;">
       </div>
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Severidad</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Severidad</div>
         <div id="crono-tg-sev" class="toggle-group">
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-sev','sel-red')">🔴 Crítico</button>
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-sev','sel-yellow')">🟠 Alto</button>
@@ -2296,15 +2863,15 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
         </div>
       </div>
       <div style="grid-column:span 2">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Motivo del Contacto <span style="color:#f78166">*</span></div>
-        <textarea id="crono-motivo" placeholder="Descripción breve del problema…" style="background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:7px 10px;width:100%;font-size:13px;min-height:54px;resize:vertical;"></textarea>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Motivo del Contacto <span style="color:var(--signal)">*</span></div>
+        <textarea id="crono-motivo" placeholder="Descripción breve del problema…" style="background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:7px 10px;width:100%;font-size:13px;min-height:54px;resize:vertical;"></textarea>
       </div>
       <div style="grid-column:span 2">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Actividad Realizada <span style="color:#f78166">*</span></div>
-        <textarea id="crono-actividad" placeholder="Qué se hizo para resolver…" style="background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:7px 10px;width:100%;font-size:13px;min-height:54px;resize:vertical;"></textarea>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Actividad Realizada <span style="color:var(--signal)">*</span></div>
+        <textarea id="crono-actividad" placeholder="Qué se hizo para resolver…" style="background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:7px 10px;width:100%;font-size:13px;min-height:54px;resize:vertical;"></textarea>
       </div>
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">¿El escalamiento era evitable?</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">¿El escalamiento era evitable?</div>
         <div id="crono-tg-evitable" class="toggle-group">
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-evitable','sel-red')">Sí</button>
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-evitable','sel-yellow')">Parcialmente</button>
@@ -2312,7 +2879,7 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
         </div>
       </div>
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">¿Documentación Antes?</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">¿Documentación Antes?</div>
         <div id="crono-tg-doc" class="toggle-group">
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-doc','sel-green')">Sí</button>
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-doc','sel-red')">No</button>
@@ -2320,7 +2887,7 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
         </div>
       </div>
       <div style="grid-column:span 2">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#9ea8cc;margin-bottom:6px;">Estado de Resolución <span style="color:#f78166">*</span></div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;">Estado de Resolución <span style="color:var(--signal)">*</span></div>
         <div id="crono-tg-estado" class="toggle-group">
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-estado','sel-green')">✅ Resuelto</button>
           <button class="toggle-btn" onclick="otToggleSelect(this,'crono-tg-estado','sel-blue')">🔄 En Seguimiento</button>
@@ -2329,9 +2896,9 @@ textarea{width:100%;min-height:9rem;resize:vertical;font-family:"Barlow Condense
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid #2a3050;">
-      <button onclick="otCronoCancelStop()" style="background:transparent;border:1px solid #30363d;color:#9ea8cc;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">← Seguir cronómetro</button>
-      <button onclick="otCronoSave()" style="background:#f78166;border:none;color:#fff;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);">
+      <button onclick="otCronoCancelStop()" style="background:transparent;border:1px solid var(--input-border);color:var(--text2);border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">← Seguir cronómetro</button>
+      <button onclick="otCronoSave()" style="background:var(--ink);border:none;color:var(--on-ink);border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
         <i class="ti ti-device-floppy"></i> Guardar Registro
       </button>
     </div>
